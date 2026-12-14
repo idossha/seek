@@ -1,0 +1,207 @@
+/*
+ * The Seek website's one stylesheet. Tokens first: every colour on the site is one of these, in a
+ * light and a dark block that follow the system (prefers-color-scheme). The contrast of body and
+ * secondary text on the page is measured by tests/browser/site.spec.ts in both schemes.
+ *
+ * Type: the system font, as Seek's panel uses it; a monospaced face only for what a person types
+ * (queries, keys, paths, config). No web fonts: nothing is fetched from another host.
+ */
+:root {
+  --bg: #ffffff;
+  --ink: #1d1d1f;
+  --ink-2: #5d5d63;
+  --rule: #e4e4e9;
+  --desk: #eef0f4;
+  --surface: rgba(250, 250, 252, 0.92);
+  --raised: #ffffff;
+  --accent: #0060d0;
+  --selection: #0a64d8;
+  --on-accent: #ffffff;
+  --field: rgba(0, 0, 0, 0.045);
+  --shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 22px 60px -18px rgba(20, 30, 60, 0.35);
+
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --measure: 40rem;
+  --wide: 64rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e20;
+    --ink: #ececf0;
+    --ink-2: #a4a4ac;
+    --rule: #38383d;
+    --desk: #151517;
+    --surface: rgba(44, 44, 48, 0.94);
+    --raised: #333338;
+    --accent: #5ea6ff;
+    --on-accent: #ffffff;
+    --field: rgba(255, 255, 255, 0.06);
+    --shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 24px 70px -20px rgba(0, 0, 0, 0.8);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+code, kbd, pre { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--field); padding: 0.1em 0.35em; border-radius: 5px; }
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--raised);
+  text-align: center;
+  line-height: 1.4;
+}
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--raised); padding: 0.5rem 0.8rem; z-index: 10; }
+.only-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .only-dark { display: block; }
+  .only-light { display: none; }
+}
+
+/* ---------------------------------------------------------------- landing */
+
+.top {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.95rem;
+}
+.wordmark { color: var(--ink); font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 0.5rem; }
+.wordmark:hover { text-decoration: none; }
+.wordmark svg { width: 20px; height: 20px; }
+.top nav { display: flex; gap: 1.5rem; }
+.top nav a { color: var(--ink-2); }
+.top nav a:hover { color: var(--ink); }
+
+.home-main { max-width: var(--wide); margin: 0 auto; padding: 0 1.5rem 4rem; }
+.hero { padding: 3.5rem 0 1rem; }
+.hero h1 {
+  font-size: clamp(2rem, 4.6vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  font-weight: 650;
+  margin: 0 0 1rem;
+  max-width: 17ch;
+}
+.hero .lede { font-size: 1.2rem; color: var(--ink-2); margin: 0 0 2.5rem; max-width: 36rem; }
+
+.home-main section { margin-top: 5.5rem; }
+.home-main section > h2 {
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  margin: 0 0 0.6rem;
+}
+.home-main section > p, .home-main section > ul { max-width: var(--measure); }
+.home-main section > p.lead { font-size: 1.1rem; color: var(--ink-2); margin-top: 0; }
+.home-main p strong, .article p strong { font-weight: 620; }
+
+.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2rem 0 1.5rem; max-width: var(--wide); }
+.kinds h3 { font-size: 1rem; margin: 0.6rem 0 0.2rem; }
+.kinds p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+.kinds svg { width: 34px; height: 34px; }
+.nots { color: var(--ink-2); max-width: var(--measure); }
+.nots s { text-decoration-thickness: 1px; }
+
+.exhibits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem; margin-top: 2rem; }
+
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 2rem; margin: 2rem 0; }
+.figure .n { font-size: 1.9rem; letter-spacing: -0.02em; font-weight: 620; font-variant-numeric: tabular-nums; }
+.figure .n small { font-size: 1rem; font-weight: 500; color: var(--ink-2); margin-left: 0.15rem; }
+.figure .what { font-size: 0.92rem; }
+.figure .bar { font-size: 0.85rem; color: var(--ink-2); }
+.note { font-size: 0.9rem; color: var(--ink-2); max-width: var(--measure); }
+
+.get pre { background: var(--field); padding: 0.9rem 1.1rem; border-radius: 10px; overflow-x: auto; max-width: var(--measure); }
+.get code { background: none; padding: 0; }
+
+.foot {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .kinds, .figures, .exhibits { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 1.5rem; }
+}
+
+/* ---------------------------------------------------------------- docs */
+
+.docs { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 1.4rem 1rem 2rem 1.5rem;
+  border-right: 1px solid var(--rule);
+  font-size: 0.9rem;
+}
+.sidebar .wordmark { margin-bottom: 1.6rem; }
+.sidebar h2 { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); margin: 1.3rem 0 0.35rem; }
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar li a { display: block; padding: 0.22rem 0.5rem; margin-left: -0.5rem; border-radius: 6px; color: var(--ink); }
+.sidebar li a:hover { background: var(--field); text-decoration: none; }
+.sidebar li a[aria-current='page'] { background: var(--field); font-weight: 600; }
+
+.docs-main { padding: 3rem 2.5rem 5rem; }
+.article { max-width: var(--measure); }
+.article h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.022em; font-weight: 650; margin: 0 0 1.4rem; }
+.page-section { display: block; font-size: 0.95rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-bottom: 0.35rem; }
+.article h2 { font-size: 1.2rem; letter-spacing: -0.01em; margin: 2.2rem 0 0.5rem; }
+.article ul, .article ol { padding-left: 1.3rem; }
+.article li { margin: 0.25rem 0; }
+.article pre { background: var(--field); padding: 0.9rem 1.1rem; border-radius: 10px; overflow-x: auto; line-height: 1.5; }
+.article pre code { background: none; padding: 0; font-size: 0.85rem; }
+.article div[class*='language-'] { position: relative; }
+.article div[class*='language-'] .lang, .article button.copy { display: none; }
+.article .shiki span { color: var(--shiki-light); }
+@media (prefers-color-scheme: dark) { .article .shiki span { color: var(--shiki-dark); } }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.9rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--ink-2); font-size: 0.85rem; }
+.shot { margin: 1.6rem 0; }
+.shot img { max-width: 100%; height: auto; border-radius: 12px; box-shadow: var(--shadow); }
+.shot figcaption { font-size: 0.88rem; color: var(--ink-2); margin-top: 0.7rem; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: 0.92rem; }
+.pager span { display: block; color: var(--ink-2); font-size: 0.8rem; }
+
+@media (max-width: 760px) {
+  .docs { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .docs-main { padding: 2rem 1.25rem 4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
