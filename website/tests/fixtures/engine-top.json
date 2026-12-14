@@ -1,0 +1,3166 @@
+{
+ "//": "Written by website/scripts/export-sample.sh: seek-cli query <q> --sample 3000 --limit 5 --json. Never edit by hand.",
+ "sample": 3000,
+ "answers": [
+  {
+   "query": "tavrin 2018",
+   "totalMatched": 4,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Pellam_2018_Measurements-Of-Reef-Temperature_Tavrin-Commentary.pdf",
+     "kind": "file",
+     "title": "Pellam_2018_Measurements-Of-Reef-Temperature_Tavrin-Commentary.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      7,
+      8,
+      9,
+      10,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50
+     ]
+    }
+   ]
+  },
+  {
+   "query": "2018 tavrin",
+   "totalMatched": 4,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Pellam_2018_Measurements-Of-Reef-Temperature_Tavrin-Commentary.pdf",
+     "kind": "file",
+     "title": "Pellam_2018_Measurements-Of-Reef-Temperature_Tavrin-Commentary.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      7,
+      8,
+      9,
+      10,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50
+     ]
+    }
+   ]
+  },
+  {
+   "query": "tarvin",
+   "totalMatched": 8,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Tavrin_2015_Determinants-Of-Coral-Recovery.pdf",
+     "kind": "file",
+     "title": "Tavrin_2015_Determinants-Of-Coral-Recovery.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Tavrin_2016_Spatiotemporal-Structure-Of-Reef-Heat-Stress.pdf",
+     "kind": "file",
+     "title": "Tavrin_2016_Spatiotemporal-Structure-Of-Reef-Heat-Stress.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "query": "halberg et al 2026",
+   "totalMatched": 106,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Halberg_2026_Sediment-Flux-Steering.pdf",
+     "kind": "file",
+     "title": "Halberg_2026_Sediment-Flux-Steering.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Halberg_2026_Sediment-Flux-Steering_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Halberg_2026_Sediment-Flux-Steering_Supplement-1.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Etienne_2026_Alpha-Diversity-Review.pdf",
+     "kind": "file",
+     "title": "Etienne_2026_Alpha-Diversity-Review.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      8,
+      9,
+      10,
+      11,
+      13,
+      14
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/halberg-cv-2024.pdf",
+     "kind": "file",
+     "title": "halberg-cv-2024.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2023-06-01 velkner et al 2023 draft comments and reading list.md",
+     "kind": "file",
+     "title": "2023-06-01 velkner et al 2023 draft comments and reading list.md",
+     "tier": "partial",
+     "titleMatches": [
+      19,
+      20,
+      22,
+      23
+     ]
+    }
+   ]
+  },
+  {
+   "query": "halberg 2026",
+   "totalMatched": 2,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Halberg_2026_Sediment-Flux-Steering.pdf",
+     "kind": "file",
+     "title": "Halberg_2026_Sediment-Flux-Steering.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Halberg_2026_Sediment-Flux-Steering_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Halberg_2026_Sediment-Flux-Steering_Supplement-1.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "query": "dorrfeld",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/Reviews/Dorrfeld_Lab_Visit_Notes.txt",
+     "kind": "file",
+     "title": "Dorrfeld_Lab_Visit_Notes.txt",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Kelp-Forests/Dörrfeld_2010_Endogenous-Kelp-Canopy-Rhythms.pdf",
+     "kind": "file",
+     "title": "Dörrfeld_2010_Endogenous-Kelp-Canopy-Rhythms.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Oceanography/Kelp-Forests/Dörrfeld_2015_Tuning-Out-The-Noise-In-Tide-Records.pdf",
+     "kind": "file",
+     "title": "Dörrfeld_2015_Tuning-Out-The-Noise-In-Tide-Records.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "query": "dörrfeld",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/Reviews/Dorrfeld_Lab_Visit_Notes.txt",
+     "kind": "file",
+     "title": "Dorrfeld_Lab_Visit_Notes.txt",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Kelp-Forests/Dörrfeld_2010_Endogenous-Kelp-Canopy-Rhythms.pdf",
+     "kind": "file",
+     "title": "Dörrfeld_2010_Endogenous-Kelp-Canopy-Rhythms.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Oceanography/Kelp-Forests/Dörrfeld_2015_Tuning-Out-The-Noise-In-Tide-Records.pdf",
+     "kind": "file",
+     "title": "Dörrfeld_2015_Tuning-Out-The-Noise-In-Tide-Records.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "query": "corstan",
+   "totalMatched": 29,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Remote-Sensing/Time-Series/Corstin_2020_Seasonal-Variability.pdf",
+     "kind": "file",
+     "title": "Corstin_2020_Seasonal-Variability.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Corsten_2019_Alpha-Aftereffects-Of-Heatwaves.pdf",
+     "kind": "file",
+     "title": "Corsten_2019_Alpha-Aftereffects-Of-Heatwaves.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Corsten_2016_Integrating-Reef-Survey-And-Remote-Sensing.pdf",
+     "kind": "file",
+     "title": "Corsten_2016_Integrating-Reef-Survey-And-Remote-Sensing.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/lab/constants-solver",
+     "kind": "directory",
+     "title": "constants-solver",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/archive/constants-loader",
+     "kind": "directory",
+     "title": "constants-loader",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "query": "corsten",
+   "totalMatched": 2,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Corsten_2019_Alpha-Aftereffects-Of-Heatwaves.pdf",
+     "kind": "file",
+     "title": "Corsten_2019_Alpha-Aftereffects-Of-Heatwaves.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Corsten_2016_Integrating-Reef-Survey-And-Remote-Sensing.pdf",
+     "kind": "file",
+     "title": "Corsten_2016_Integrating-Reef-Survey-And-Remote-Sensing.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "query": "saf",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Applications/Safari.app",
+     "kind": "app",
+     "title": "Safari",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Safety_Report_2021.pdf",
+     "kind": "file",
+     "title": "Safety_Report_2021.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/safari-bookmarks-export.html",
+     "kind": "file",
+     "title": "safari-bookmarks-export.html",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "query": "sa",
+   "totalMatched": 96,
+   "hits": [
+    {
+     "path": "/Applications/Safari.app",
+     "kind": "app",
+     "title": "Safari",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/lab/sample-store",
+     "kind": "directory",
+     "title": "sample-store",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/work/sample-state",
+     "kind": "directory",
+     "title": "sample-state",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/work/sample-sync",
+     "kind": "directory",
+     "title": "sample-sync",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/archive/sample-main",
+     "kind": "directory",
+     "title": "sample-main",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "query": "s",
+   "totalMatched": 902,
+   "hits": [
+    {
+     "path": "/Applications/Slack.app",
+     "kind": "app",
+     "title": "Slack",
+     "tier": "strict",
+     "titleMatches": [
+      0
+     ]
+    },
+    {
+     "path": "/Applications/Steam.app",
+     "kind": "app",
+     "title": "Steam",
+     "tier": "strict",
+     "titleMatches": [
+      0
+     ]
+    },
+    {
+     "path": "/System/Applications/Siri.app",
+     "kind": "app",
+     "title": "Siri",
+     "tier": "strict",
+     "titleMatches": [
+      0
+     ]
+    },
+    {
+     "path": "/Applications/Safari.app",
+     "kind": "app",
+     "title": "Safari",
+     "tier": "strict",
+     "titleMatches": [
+      0
+     ]
+    },
+    {
+     "path": "/Applications/Signal.app",
+     "kind": "app",
+     "title": "Signal",
+     "tier": "strict",
+     "titleMatches": [
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "query": "st",
+   "totalMatched": 210,
+   "hits": [
+    {
+     "path": "/Applications/Steam.app",
+     "kind": "app",
+     "title": "Steam",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/System/Applications/Stocks.app",
+     "kind": "app",
+     "title": "Stocks",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/System/Applications/Stickies.app",
+     "kind": "app",
+     "title": "Stickies",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Applications/Stratum 3.app",
+     "kind": "app",
+     "title": "Stratum 3",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Applications/Sublime Text.app",
+     "kind": "app",
+     "title": "Sublime Text",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "query": "vs",
+   "totalMatched": 15,
+   "hits": [
+    {
+     "path": "/Applications/Visual Studio Code.app",
+     "kind": "app",
+     "title": "Visual Studio Code",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/vsc_notes.txt",
+     "kind": "file",
+     "title": "vsc_notes.txt",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/experiments/view-segment-8",
+     "kind": "directory",
+     "title": "view-segment-8",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/Variability Sensing final v4.docx",
+     "kind": "file",
+     "title": "Variability Sensing final v4.docx",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "query": "vsc",
+   "totalMatched": 10,
+   "hits": [
+    {
+     "path": "/Applications/Visual Studio Code.app",
+     "kind": "app",
+     "title": "Visual Studio Code",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      7,
+      14
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/vsc_notes.txt",
+     "kind": "file",
+     "title": "vsc_notes.txt",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/experiments/theme-resample-7/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Conservation/Sea-Ice/Smith_2025_Carbon-Decomposition-Glacier-Validation-Scenarios.pdf",
+     "kind": "file",
+     "title": "Smith_2025_Carbon-Decomposition-Glacier-Validation-Scenarios.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      40,
+      51,
+      52
+     ]
+    }
+   ]
+  },
+  {
+   "query": "vsco",
+   "totalMatched": 5,
+   "hits": [
+    {
+     "path": "/Applications/Visual Studio Code.app",
+     "kind": "app",
+     "title": "Visual Studio Code",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      7,
+      14,
+      15
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/experiments/theme-resample-7/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode/extensions.json",
+     "kind": "file",
+     "title": "extensions.json",
+     "tier": "strict",
+     "titleMatches": []
+    },
+    {
+     "path": "/Users/user/Projects/experiments/theme-resample-7/.vscode/settings.json",
+     "kind": "file",
+     "title": "settings.json",
+     "tier": "strict",
+     "titleMatches": []
+    }
+   ]
+  },
+  {
+   "query": "vscode",
+   "totalMatched": 5,
+   "hits": [
+    {
+     "path": "/Applications/Visual Studio Code.app",
+     "kind": "app",
+     "title": "Visual Studio Code",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      7,
+      14,
+      15,
+      16,
+      17
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/experiments/theme-resample-7/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode/extensions.json",
+     "kind": "file",
+     "title": "extensions.json",
+     "tier": "strict",
+     "titleMatches": []
+    },
+    {
+     "path": "/Users/user/Projects/experiments/theme-resample-7/.vscode/settings.json",
+     "kind": "file",
+     "title": "settings.json",
+     "tier": "strict",
+     "titleMatches": []
+    }
+   ]
+  },
+  {
+   "query": "visual stu",
+   "totalMatched": 1,
+   "hits": [
+    {
+     "path": "/Applications/Visual Studio Code.app",
+     "kind": "app",
+     "title": "Visual Studio Code",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "query": "code",
+   "totalMatched": 6,
+   "hits": [
+    {
+     "path": "/Applications/Visual Studio Code.app",
+     "kind": "app",
+     "title": "Visual Studio Code",
+     "tier": "strict",
+     "titleMatches": [
+      14,
+      15,
+      16,
+      17
+     ]
+    },
+    {
+     "path": "/Applications/Xcode.app",
+     "kind": "app",
+     "title": "Xcode",
+     "tier": "strict",
+     "titleMatches": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/experiments/theme-resample-7/.vscode",
+     "kind": "directory",
+     "title": ".vscode",
+     "tier": "strict",
+     "titleMatches": [
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/.vscode/extensions.json",
+     "kind": "file",
+     "title": "extensions.json",
+     "tier": "strict",
+     "titleMatches": []
+    }
+   ]
+  },
+  {
+   "query": "poly",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Applications/PolyGlyph.app",
+     "kind": "app",
+     "title": "PolyGlyph",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/polygon-clone/src/polygon.py",
+     "kind": "file",
+     "title": "polygon.py",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Oceanography/Sampling/Polymer_2019_Microplastics-In-Surface-Waters.pdf",
+     "kind": "file",
+     "title": "Polymer_2019_Microplastics-In-Surface-Waters.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "query": "pg",
+   "totalMatched": 27,
+   "hits": [
+    {
+     "path": "/Applications/PolyGlyph.app",
+     "kind": "app",
+     "title": "PolyGlyph",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      4
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Population-Genetics",
+     "kind": "directory",
+     "title": "Population-Genetics",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Receipts/Papers/Pollinator Grazing final v1.docx",
+     "kind": "file",
+     "title": "Pollinator Grazing final v1.docx",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Plant-Physiology/Field-Sites/Peterson_2012_Model-Global-Quadrat.pdf",
+     "kind": "file",
+     "title": "Peterson_2012_Model-Global-Quadrat.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      20
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/work/utils-plot-4/ui/static/PlotPlot.go",
+     "kind": "file",
+     "title": "PlotPlot.go",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "query": "fx",
+   "totalMatched": 4,
+   "hits": [
+    {
+     "path": "/Users/user/Projects/FX-Toolbox",
+     "kind": "directory",
+     "title": "FX-Toolbox",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/FX-Toolbox/fx-toolbox",
+     "kind": "directory",
+     "title": "fx-toolbox",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/fx_toolkit_old.zip",
+     "kind": "file",
+     "title": "fx_toolkit_old.zip",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Lab/Fx-Tools_list.txt",
+     "kind": "file",
+     "title": "Fx-Tools_list.txt",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "query": "fx-too",
+   "totalMatched": 5,
+   "hits": [
+    {
+     "path": "/Users/user/Projects/FX-Toolbox",
+     "kind": "directory",
+     "title": "FX-Toolbox",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/FX-Toolbox/fx-toolbox",
+     "kind": "directory",
+     "title": "fx-toolbox",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Lab/Fx-Tools_list.txt",
+     "kind": "file",
+     "title": "Fx-Tools_list.txt",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/FX-Toolbox/docs/index.md",
+     "kind": "file",
+     "title": "index.md",
+     "tier": "strict",
+     "titleMatches": []
+    },
+    {
+     "path": "/Users/user/Projects/FX-Toolbox/fx-toolbox/core/mixer.py",
+     "kind": "file",
+     "title": "mixer.py",
+     "tier": "strict",
+     "titleMatches": []
+    }
+   ]
+  },
+  {
+   "query": "reference lib",
+   "totalMatched": 597,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library",
+     "kind": "directory",
+     "title": "reference_library",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Reference-Library-Notes.md",
+     "kind": "file",
+     "title": "Reference-Library-Notes.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/reference_library_backup_2023.zip",
+     "kind": "file",
+     "title": "reference_library_backup_2023.zip",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Oceanography/Drought/Li_2005_Buoy-Calibration-Dating-Rainfall.pdf",
+     "kind": "file",
+     "title": "Li_2005_Buoy-Calibration-Dating-Rainfall.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      8
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Models/Nielsen_2002_Calibration-Buoy-Moisture.pdf",
+     "kind": "file",
+     "title": "Nielsen_2002_Calibration-Buoy-Moisture.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      15,
+      16,
+      17
+     ]
+    }
+   ]
+  },
+  {
+   "query": "ruzanski",
+   "totalMatched": 6,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler.pdf",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler_Supplement-1.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/notes/ruzanski_review_comments.md",
+     "kind": "file",
+     "title": "ruzanski_review_comments.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/_all_extracted/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p07_fig4.png",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p07_fig4.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/_all_extracted/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p05_fig2.png",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p05_fig2.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "query": "ruzannski",
+   "totalMatched": 5,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler.pdf",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler_Supplement-1.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/notes/ruzanski_review_comments.md",
+     "kind": "file",
+     "title": "ruzanski_review_comments.md",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/_all_extracted/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p07_fig4.png",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p07_fig4.png",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/_all_extracted/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p05_fig2.png",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p05_fig2.png",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    }
+   ]
+  },
+  {
+   "query": "autosamp ruzanski 2025",
+   "totalMatched": 4,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler.pdf",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler_Supplement-1.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/_all_extracted/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p07_fig4.png",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p07_fig4.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Instruments/_all_extracted/Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p05_fig2.png",
+     "kind": "file",
+     "title": "Ruzanski_2025_Low-Cost-3D-Printed-Autosampler__p05_fig2.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+     ]
+    }
+   ]
+  },
+  {
+   "query": "halbrg",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Users/user/Downloads/halberg-cv-2024.pdf",
+     "kind": "file",
+     "title": "halberg-cv-2024.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Halberg_2026_Sediment-Flux-Steering.pdf",
+     "kind": "file",
+     "title": "Halberg_2026_Sediment-Flux-Steering.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Halberg_2026_Sediment-Flux-Steering_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Halberg_2026_Sediment-Flux-Steering_Supplement-1.pdf",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "query": "quan 2024",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Quan_2024_Focal-Targets-Deep-Ocean-Cores.pdf",
+     "kind": "file",
+     "title": "Quan_2024_Focal-Targets-Deep-Ocean-Cores.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Quan_2024_Focal-Targets-Deep-Ocean-Cores_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Quan_2024_Focal-Targets-Deep-Ocean-Cores_Supplement-1.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/_all_extracted/Quan_2024_Focal-Targets-Deep-Ocean-Cores__p04_fig3.png",
+     "kind": "file",
+     "title": "Quan_2024_Focal-Targets-Deep-Ocean-Cores__p04_fig3.png",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "query": "quan 2024 qqqzzz",
+   "totalMatched": 32,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Quan_2024_Focal-Targets-Deep-Ocean-Cores.pdf",
+     "kind": "file",
+     "title": "Quan_2024_Focal-Targets-Deep-Ocean-Cores.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/Quan_2024_Focal-Targets-Deep-Ocean-Cores_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Quan_2024_Focal-Targets-Deep-Ocean-Cores_Supplement-1.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Hydrology/Sediment-Transport/_all_extracted/Quan_2024_Focal-Targets-Deep-Ocean-Cores__p04_fig3.png",
+     "kind": "file",
+     "title": "Quan_2024_Focal-Targets-Deep-Ocean-Cores__p04_fig3.png",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/halberg-cv-2024.pdf",
+     "kind": "file",
+     "title": "halberg-cv-2024.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      11,
+      12,
+      13,
+      14
+     ]
+    },
+    {
+     "path": "/Users/user/Desktop/invoice-2024-08.pdf",
+     "kind": "file",
+     "title": "invoice-2024-08.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      8,
+      9,
+      10,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "query": "quillnotes",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Applications/Quillnotes.app",
+     "kind": "app",
+     "title": "Quillnotes",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/archive/Quillnotes",
+     "kind": "directory",
+     "title": "Quillnotes",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Quillnotes",
+     "kind": "file",
+     "title": "Quillnotes",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "query": "salinity",
+   "totalMatched": 4,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Entomology/Models/Rossi_2004_Lidar-Sensing-Salinity.pdf",
+     "kind": "file",
+     "title": "Rossi_2004_Lidar-Sensing-Salinity.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Plant-Physiology/Field-Sites/Müller_2018_Salinity-Permafrost-Analysis-Seasonal.pdf",
+     "kind": "file",
+     "title": "Müller_2018_Salinity-Permafrost-Analysis-Seasonal.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Entomology/Kelp-Forests/Wilson_2009_Sea-Sensing-Floats-Salinity-Turbidity.pdf",
+     "kind": "file",
+     "title": "Wilson_2009_Sea-Sensing-Floats-Salinity-Turbidity.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Entomology/Models/Rossi_2004_Lidar-Sensing-Salinity_Supplement-1.pdf",
+     "kind": "file",
+     "title": "Rossi_2004_Lidar-Sensing-Salinity_Supplement-1.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    }
+   ]
+  },
+  {
+   "query": "sediment transprt",
+   "totalMatched": 7,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Oceanography/Sediment-Transport",
+     "kind": "directory",
+     "title": "Sediment-Transport",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Sediment-Transport",
+     "kind": "directory",
+     "title": "Sediment-Transport",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Atmospheric-Chemistry/Sediment-Transport",
+     "kind": "directory",
+     "title": "Sediment-Transport",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Population-Genetics/Sediment-Transport",
+     "kind": "directory",
+     "title": "Sediment-Transport",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Paleoclimate/Sediment-Transport",
+     "kind": "directory",
+     "title": "Sediment-Transport",
+     "tier": "typo",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ]
+    }
+   ]
+  },
+  {
+   "query": "kelp forests",
+   "totalMatched": 58,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Atmospheric-Chemistry/Kelp-Forests",
+     "kind": "directory",
+     "title": "Kelp-Forests",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Kelp-Forests",
+     "kind": "directory",
+     "title": "Kelp-Forests",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Field-Methods/Kelp-Forests",
+     "kind": "directory",
+     "title": "Kelp-Forests",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Entomology/Kelp-Forests",
+     "kind": "directory",
+     "title": "Kelp-Forests",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Kelp-Forests/Dörrfeld_2010_Endogenous-Kelp-Canopy-Rhythms.pdf",
+     "kind": "file",
+     "title": "Dörrfeld_2010_Endogenous-Kelp-Canopy-Rhythms.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      25,
+      26,
+      27,
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "query": "permit",
+   "totalMatched": 2,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/Admin/expired-permit-scan.png",
+     "kind": "file",
+     "title": "expired-permit-scan.png",
+     "tier": "strict",
+     "titleMatches": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2026-03-14-notes-on-renewing-the-field-permit-so-only-the-north-transect-team-can-sample-this-season.md",
+     "kind": "file",
+     "title": "2026-03-14-notes-on-renewing-the-field-permit-so-only-the-north-transect-team-can-sample-this-season.md",
+     "tier": "strict",
+     "titleMatches": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+     ]
+    }
+   ]
+  },
+  {
+   "query": "invoice",
+   "totalMatched": 19,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/invoice-2022-12.pdf",
+     "kind": "file",
+     "title": "invoice-2022-12.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Desktop/invoice-2024-08.pdf",
+     "kind": "file",
+     "title": "invoice-2024-08.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/invoice-2019-07.pdf",
+     "kind": "file",
+     "title": "invoice-2019-07.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/invoice-2019-03.pdf",
+     "kind": "file",
+     "title": "invoice-2019-03.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/invoice-2021-01.pdf",
+     "kind": "file",
+     "title": "invoice-2021-01.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "query": "slack",
+   "totalMatched": 2,
+   "hits": [
+    {
+     "path": "/Applications/Slack.app",
+     "kind": "app",
+     "title": "Slack",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/slack-export-2024.zip",
+     "kind": "file",
+     "title": "slack-export-2024.zip",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "query": "map",
+   "totalMatched": 77,
+   "hits": [
+    {
+     "path": "/System/Applications/Maps.app",
+     "kind": "app",
+     "title": "Maps",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/work/render-format/services/metrics_atlas.py",
+     "kind": "file",
+     "title": "metrics_atlas.py",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      8,
+      14
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/experiments/atlas-maps",
+     "kind": "directory",
+     "title": "atlas-maps",
+     "tier": "strict",
+     "titleMatches": [
+      6,
+      7,
+      8
+     ]
+    },
+    {
+     "path": "/Users/user/Desktop/Nakamura_2018_Thaw-Mapping copy.pdf",
+     "kind": "file",
+     "title": "Nakamura_2018_Thaw-Mapping copy.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      19,
+      20,
+      21
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Biogeochemistry/Time-Series/Fisher_2000_Framework-Mapping.pdf",
+     "kind": "file",
+     "title": "Fisher_2000_Framework-Mapping.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      22,
+      23,
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "query": "pdf",
+   "totalMatched": 352,
+   "hits": [
+    {
+     "path": "/Users/user/Desktop/Document (9).pdf",
+     "kind": "file",
+     "title": "Document (9).pdf",
+     "tier": "strict",
+     "titleMatches": [
+      13,
+      14,
+      15
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Document (3).pdf",
+     "kind": "file",
+     "title": "Document (3).pdf",
+     "tier": "strict",
+     "titleMatches": [
+      13,
+      14,
+      15
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Document (1).pdf",
+     "kind": "file",
+     "title": "Document (1).pdf",
+     "tier": "strict",
+     "titleMatches": [
+      13,
+      14,
+      15
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/halberg-cv-2024.pdf",
+     "kind": "file",
+     "title": "halberg-cv-2024.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      16,
+      17,
+      18
+     ]
+    },
+    {
+     "path": "/Users/user/Desktop/Document (27).pdf",
+     "kind": "file",
+     "title": "Document (27).pdf",
+     "tier": "strict",
+     "titleMatches": [
+      14,
+      15,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "query": "brask et al 2025",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/Notes/2025-11-02 session log - brask et al 2025 draft review and follow-ups for the reading group.md",
+     "kind": "file",
+     "title": "2025-11-02 session log - brask et al 2025 draft review and follow-ups for the reading group.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      32,
+      34,
+      35
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/2025-06-11 Qualifying Exam - Brask",
+     "kind": "directory",
+     "title": "2025-06-11 Qualifying Exam - Brask",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      29,
+      30,
+      31,
+      32,
+      33
+     ]
+    },
+    {
+     "path": "/Users/user/Research/brask-group/Brask_2025_Glacier-Melt-Feedback.pdf",
+     "kind": "file",
+     "title": "Brask_2025_Glacier-Melt-Feedback.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "query": "brask 2025",
+   "totalMatched": 3,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/2025-06-11 Qualifying Exam - Brask",
+     "kind": "directory",
+     "title": "2025-06-11 Qualifying Exam - Brask",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      29,
+      30,
+      31,
+      32,
+      33
+     ]
+    },
+    {
+     "path": "/Users/user/Research/brask-group/Brask_2025_Glacier-Melt-Feedback.pdf",
+     "kind": "file",
+     "title": "Brask_2025_Glacier-Melt-Feedback.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2025-11-02 session log - brask et al 2025 draft review and follow-ups for the reading group.md",
+     "kind": "file",
+     "title": "2025-11-02 session log - brask et al 2025 draft review and follow-ups for the reading group.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      25,
+      26,
+      27,
+      28,
+      29
+     ]
+    }
+   ]
+  },
+  {
+   "query": "coral recovery",
+   "totalMatched": 1,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Tavrin_2015_Determinants-Of-Coral-Recovery.pdf",
+     "kind": "file",
+     "title": "Tavrin_2015_Determinants-Of-Coral-Recovery.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+     ]
+    }
+   ]
+  },
+  {
+   "query": "reef bleaching",
+   "totalMatched": 4,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p05_fig2.png",
+     "tier": "strict",
+     "titleMatches": [
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Marine-Ecology/Coral-Reefs/_all_extracted/Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "kind": "file",
+     "title": "Tavrin_2018_Precise-Reef-Bleaching-Maps_Accepted-Manuscript__p03_fig1.png",
+     "tier": "strict",
+     "titleMatches": [
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Biogeochemistry/Coral-Reefs/Dubois_2024_Tipping-Bleaching-Diversity-Points.pdf",
+     "kind": "file",
+     "title": "Dubois_2024_Tipping-Bleaching-Diversity-Points.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    }
+   ]
+  },
+  {
+   "query": "velkner 2023",
+   "totalMatched": 6,
+   "hits": [
+    {
+     "path": "/Users/user/Research/reference_library/Glaciology/Velkner_2023_Shelf-Collapse.pdf",
+     "kind": "file",
+     "title": "Velkner_2023_Shelf-Collapse.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/2023 Velkner visit - lab tour, talks and the dinner plans",
+     "kind": "directory",
+     "title": "2023 Velkner visit - lab tour, talks and the dinner plans",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2023 field season notes with comments from velkner and others.md",
+     "kind": "file",
+     "title": "2023 field season notes with comments from velkner and others.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2023-06-01 velkner et al 2023 draft comments and reading list.md",
+     "kind": "file",
+     "title": "2023-06-01 velkner et al 2023 draft comments and reading list.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2023-05-02 follow-up questions for velkner on the melt model.md",
+     "kind": "file",
+     "title": "2023-05-02 follow-up questions for velkner on the melt model.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+     ]
+    }
+   ]
+  },
+  {
+   "query": "velkner et al 2023",
+   "totalMatched": 6,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/Notes/2023-06-01 velkner et al 2023 draft comments and reading list.md",
+     "kind": "file",
+     "title": "2023-06-01 velkner et al 2023 draft comments and reading list.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      19,
+      20,
+      22,
+      23
+     ]
+    },
+    {
+     "path": "/Users/user/Research/reference_library/Glaciology/Velkner_2023_Shelf-Collapse.pdf",
+     "kind": "file",
+     "title": "Velkner_2023_Shelf-Collapse.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/2023 Velkner visit - lab tour, talks and the dinner plans",
+     "kind": "directory",
+     "title": "2023 Velkner visit - lab tour, talks and the dinner plans",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2023 field season notes with comments from velkner and others.md",
+     "kind": "file",
+     "title": "2023 field season notes with comments from velkner and others.md",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Notes/2023-05-02 follow-up questions for velkner on the melt model.md",
+     "kind": "file",
+     "title": "2023-05-02 follow-up questions for velkner on the melt model.md",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+     ]
+    }
+   ]
+  },
+  {
+   "query": "v2 report",
+   "totalMatched": 5,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/Reports/field_report_v2.pdf",
+     "kind": "file",
+     "title": "field_report_v2.pdf",
+     "tier": "strict",
+     "titleMatches": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      14
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Reports/summary_report_v2.docx",
+     "kind": "file",
+     "title": "summary_report_v2.docx",
+     "tier": "strict",
+     "titleMatches": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      15,
+      16
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Safety_Report_2021.pdf",
+     "kind": "file",
+     "title": "Safety_Report_2021.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Reports/field_report.pdf",
+     "kind": "file",
+     "title": "field_report.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    {
+     "path": "/Users/user/Documents/Reviews/Travel_Report_2018.pdf",
+     "kind": "file",
+     "title": "Travel_Report_2018.pdf",
+     "tier": "partial",
+     "titleMatches": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "query": "ui kit",
+   "totalMatched": 13,
+   "hits": [
+    {
+     "path": "/Users/user/Projects/ui-kit",
+     "kind": "directory",
+     "title": "ui-kit",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/lab/harbor-kit",
+     "kind": "directory",
+     "title": "harbor-kit",
+     "tier": "partial",
+     "titleMatches": [
+      7,
+      8,
+      9
+     ]
+    },
+    {
+     "path": "/Users/user/.config/kitty",
+     "kind": "directory",
+     "title": "kitty",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "path": "/Users/user/.local/state/kitty",
+     "kind": "directory",
+     "title": "kitty",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "path": "/Users/user/Downloads/fx_toolkit_old.zip",
+     "kind": "file",
+     "title": "fx_toolkit_old.zip",
+     "tier": "partial",
+     "titleMatches": [
+      7,
+      8,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "query": "go notes",
+   "totalMatched": 33,
+   "hits": [
+    {
+     "path": "/Users/user/Documents/go-notes.md",
+     "kind": "file",
+     "title": "go-notes.md",
+     "tier": "strict",
+     "titleMatches": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    {
+     "path": "/Users/user/Research/notes/core/arrays_helpers.go",
+     "kind": "file",
+     "title": "arrays_helpers.go",
+     "tier": "strict",
+     "titleMatches": [
+      15,
+      16
+     ]
+    },
+    {
+     "path": "/System/Applications/Notes.app",
+     "kind": "app",
+     "title": "Notes",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "path": "/Users/user/Research/notes",
+     "kind": "directory",
+     "title": "notes",
+     "tier": "partial",
+     "titleMatches": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "path": "/Users/user/Projects/lab/orbit-notes",
+     "kind": "directory",
+     "title": "orbit-notes",
+     "tier": "partial",
+     "titleMatches": [
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "query": "zzzzqqqq",
+   "totalMatched": 0,
+   "hits": []
+  },
+  {
+   "query": "qxjvkwzqxjvkwz",
+   "totalMatched": 0,
+   "hits": []
+  }
+ ]
+}

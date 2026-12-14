@@ -8,3 +8,9 @@ dist/
 .privacy-denylist
 # Raw profiles the CLI writes when a coverage run launches it as a subprocess.
 *.profraw
+# website/: npm install, VitePress build output and cache, Playwright results (AGENTS.md "Website")
+website/node_modules/
+website/.vitepress/dist/
+website/.vitepress/cache/
+website/test-results/
+website/playwright-report/

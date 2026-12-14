@@ -1,0 +1,298 @@
+{
+  "//": "Written by website/scripts/extract.mjs from Keys.swift, Actions.swift, Config.swift, docs/BENCHMARKS.md and docs/ARCHITECTURE.md §10. Never edit by hand.",
+  "keys": [
+    {
+      "keys": "↓",
+      "action": "moveDown",
+      "does": "Next row. In search history: a newer search, then back to what you typed.",
+      "group": "Move"
+    },
+    {
+      "keys": "↑",
+      "action": "moveUp",
+      "does": "Previous row. On the first row: recall your previous searches.",
+      "group": "Move"
+    },
+    {
+      "keys": "↩",
+      "action": "open",
+      "does": "Open the selected item.",
+      "group": "Act"
+    },
+    {
+      "keys": "⌘↩",
+      "action": "reveal",
+      "does": "Reveal it in Finder.",
+      "group": "Act"
+    },
+    {
+      "keys": "Esc",
+      "action": "hide",
+      "does": "Hide the panel. Clears the text, the folder and the recall.",
+      "group": "Panel"
+    },
+    {
+      "keys": "Tab",
+      "action": "scopeIn",
+      "does": "Search inside the selected folder (on a file: inside its folder).",
+      "group": "Folder"
+    },
+    {
+      "keys": "⇧Tab",
+      "action": "scopeOut",
+      "does": "Leave the folder, one level.",
+      "group": "Folder"
+    },
+    {
+      "keys": "⌫",
+      "action": "deleteBackward",
+      "does": "In an empty box: leave the folder, one level. Otherwise it deletes a character.",
+      "group": "Folder"
+    },
+    {
+      "keys": "⌘⌫",
+      "action": "trash",
+      "does": "Move the selected file or folder to the Trash. Asks first.",
+      "group": "Act"
+    },
+    {
+      "keys": "⌃N",
+      "action": "selectDown",
+      "does": "Next row (never enters search history).",
+      "group": "Move"
+    },
+    {
+      "keys": "⌃J",
+      "action": "selectDown",
+      "does": "Next row (never enters search history).",
+      "group": "Move"
+    },
+    {
+      "keys": "⌃P",
+      "action": "selectUp",
+      "does": "Previous row (never enters search history).",
+      "group": "Move"
+    },
+    {
+      "keys": "⌃K",
+      "action": "selectUp",
+      "does": "Previous row (never enters search history).",
+      "group": "Move"
+    },
+    {
+      "keys": "⌘C",
+      "action": "copyPath",
+      "does": "Copy its path. The panel stays open.",
+      "group": "Act"
+    },
+    {
+      "keys": "⌘Y",
+      "action": "togglePreview",
+      "does": "Show or hide the preview pane. Seek remembers the choice.",
+      "group": "Panel"
+    },
+    {
+      "keys": "⌘K",
+      "action": "toggleMenu",
+      "does": "Open or close the action menu for the selected row.",
+      "group": "Act"
+    }
+  ],
+  "menus": {
+    "file": [
+      "Open",
+      "Reveal in Finder",
+      "Open With ▸",
+      "Open Folder in Terminal",
+      "Open in Editor",
+      "Copy Path",
+      "Copy Path with ~",
+      "Copy Name",
+      "Search in Folder"
+    ],
+    "directory": [
+      "Open in Finder",
+      "Open in Terminal",
+      "Search Inside",
+      "Copy Path",
+      "Copy Path with ~",
+      "Copy Name"
+    ],
+    "app": [
+      "Open",
+      "Reveal in Finder",
+      "Copy Bundle Identifier",
+      "Copy Path"
+    ],
+    "trash": "Move to Trash"
+  },
+  "config": [
+    {
+      "key": "hotkey",
+      "default": "\"option+space\"",
+      "meaning": "The shortcut that opens the panel: `command`, `option`, `control`, `shift` plus a key, joined with `+`.",
+      "example": "\"control+option+k\""
+    },
+    {
+      "key": "roots",
+      "default": "your home folder, iCloud Drive and ~/Library/CloudStorage",
+      "meaning": "The folders to index, replacing the default ones. `~` is allowed. The built-in exclusions still apply.",
+      "example": "[\"~\", \"/Volumes/Archive\"]"
+    },
+    {
+      "key": "exclude",
+      "default": "[]",
+      "meaning": "Added to the built-in exclusions: a path skips that folder’s contents, a bare name any folder of that name, a path ending any folder ending in it.",
+      "example": "[\"~/scratch\", \"build\", \"vendor/cache\"]"
+    },
+    {
+      "key": "maxResults",
+      "default": "50",
+      "meaning": "How many results the panel asks for.",
+      "example": "100",
+      "range": [
+        1,
+        1000
+      ]
+    },
+    {
+      "key": "font",
+      "default": "the system font",
+      "meaning": "A font family for every text in the panel, monospaced ones included.",
+      "example": "\"Menlo\""
+    },
+    {
+      "key": "terminal",
+      "default": "Ghostty when installed, else Terminal",
+      "meaning": "What Open in Terminal runs: a list of words with `{dir}`, run directly, never through a shell.",
+      "example": "[\"/usr/bin/open\", \"-a\", \"Terminal\", \"{dir}\"]"
+    },
+    {
+      "key": "editor",
+      "default": "Ghostty with nvim when installed, else the file’s default app",
+      "meaning": "What Open in Editor runs: a list of words with `{file}` or `{dir}`, run directly, never through a shell.",
+      "example": "[\"/usr/bin/open\", \"{file}\"]"
+    }
+  ],
+  "speed": {
+    "machine": "Apple M2 Max (8P+4E), 32 GB, macOS 15.7.3",
+    "bars": {
+      "1": {
+        "metric": "Search latency, any query length 1–20, reference corpus",
+        "bar": "p50 ≤ 8 ms, p95 ≤ 25 ms"
+      },
+      "2": {
+        "metric": "Launch to first answerable query, valid 1 M-entry snapshot",
+        "bar": "≤ 300 ms"
+      },
+      "3": {
+        "metric": "Full walk of the default scope on this machine",
+        "bar": "≤ 10 s"
+      },
+      "4": {
+        "metric": "Hotkey to panel visible",
+        "bar": "≤ 50 ms"
+      },
+      "5": {
+        "metric": "Filesystem change to searchable",
+        "bar": "≤ 2 s"
+      },
+      "6": {
+        "metric": "Idle CPU with the panel hidden",
+        "bar": "≤ 0.5 % averaged over 60 s"
+      },
+      "7": {
+        "metric": "Memory (physical footprint), 1 M entries, steady state",
+        "bar": "≤ 250 MB"
+      }
+    },
+    "latency": {
+      "date": "2026-12-13",
+      "commit": "ad8f230",
+      "entries": 1200000,
+      "repsPerQuery": 10,
+      "rows": [
+        {
+          "bucket": "1",
+          "queries": 10,
+          "p50": 2.92,
+          "p95": 4.31,
+          "max": 4.5
+        },
+        {
+          "bucket": "2",
+          "queries": 10,
+          "p50": 2.99,
+          "p95": 3.88,
+          "max": 4.23
+        },
+        {
+          "bucket": "3",
+          "queries": 10,
+          "p50": 4.46,
+          "p95": 6.57,
+          "max": 6.79
+        },
+        {
+          "bucket": "4",
+          "queries": 10,
+          "p50": 4.11,
+          "p95": 5.75,
+          "max": 6.17
+        },
+        {
+          "bucket": "5-8",
+          "queries": 9,
+          "p50": 2.71,
+          "p95": 4.5,
+          "max": 4.98
+        },
+        {
+          "bucket": "9-20",
+          "queries": 15,
+          "p50": 4.39,
+          "p95": 12.59,
+          "max": 13.19
+        },
+        {
+          "bucket": "all",
+          "queries": 64,
+          "p50": 3.28,
+          "p95": 6.48,
+          "max": 13.19
+        }
+      ]
+    },
+    "loadedBucket3": [
+      8.2,
+      9.7
+    ],
+    "launchMs": [
+      56.3,
+      53.2,
+      53.2,
+      55.5
+    ],
+    "walk": {
+      "entries": 611161,
+      "seconds": 3.07
+    },
+    "changeMs": [
+      75,
+      101
+    ],
+    "footprintMB": {
+      "afterWalk": 133,
+      "loaded": 143,
+      "at1200k": [
+        231.4,
+        231.8
+      ]
+    },
+    "idleCpuPercent": 0.183,
+    "quietSummonMs": {
+      "p50": 0.27,
+      "p95": 0.38
+    }
+  }
+}

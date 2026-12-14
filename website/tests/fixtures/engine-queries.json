@@ -1,0 +1,17 @@
+{
+  "//": "Queries the demo matcher is checked against the real engine on (tests/unit/agreement.test.ts). Taken from the relevance cases (core/Sources/SeekCore/RelevanceCases.swift; cold queries only, no scope, no activations) plus the landing page's example queries. `gate` lists the §12 gate-case queries whose engine top-1 must be in the demo's top 3. Edit this list, then run scripts/export-sample.sh to regenerate engine-top.json.",
+  "queries": [
+    "tavrin 2018", "2018 tavrin", "tarvin", "halberg et al 2026", "halberg 2026", "dorrfeld", "dörrfeld",
+    "corstan", "corsten", "saf", "sa", "s", "st", "vs", "vsc", "vsco", "vscode", "visual stu", "code",
+    "poly", "pg", "fx", "fx-too", "reference lib", "ruzanski", "ruzannski", "autosamp ruzanski 2025",
+    "halbrg", "quan 2024", "quan 2024 qqqzzz", "quillnotes", "salinity", "sediment transprt",
+    "kelp forests", "permit", "invoice", "slack", "map", "pdf", "brask et al 2025", "brask 2025",
+    "coral recovery", "reef bleaching", "velkner 2023", "velkner et al 2023", "v2 report", "ui kit",
+    "go notes", "zzzzqqqq", "qxjvkwzqxjvkwz"
+  ],
+  "gate": [
+    "tavrin 2018", "2018 tavrin", "tarvin", "halberg et al 2026", "dorrfeld", "dörrfeld", "corstan",
+    "saf", "vsc", "poly", "fx-too", "reference lib", "ruzanski", "quan 2024", "quillnotes",
+    "velkner 2023", "brask et al 2025", "v2 report", "autosamp ruzanski 2025", "salinity"
+  ]
+}

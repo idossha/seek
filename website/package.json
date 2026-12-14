@@ -1,0 +1,21 @@
+{
+  "name": "seek-website",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The Seek website: a landing page with a working demo panel, and a short manual",
+  "//": "website/package.json — its own package; the app has no third-party dependencies (docs/ARCHITECTURE.md §14) and none of these reach it. docs/DECISIONS.md 2026-12-14 records why each is here.",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "node scripts/extract.mjs --check && vitepress build",
+    "preview": "vitepress preview --port 4173",
+    "test:unit": "node --test 'tests/unit/*.test.ts'",
+    "test:browser": "playwright test",
+    "test": "npm run test:unit && npm run build && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "vitepress": "1.6.4"
+  },
+  "//devDependencies": "vitepress 1.6.4 is the stable line (2.0 is alpha). @playwright/test is pinned exactly: it pins the headless Chromium the tests run in."
+}
