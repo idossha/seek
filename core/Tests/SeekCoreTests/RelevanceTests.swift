@@ -67,12 +67,15 @@ final class RelevanceTests: XCTestCase {
                        "one invented home")
     }
 
-    /// G13's latency half: a debug build on the fixture stays inside the p95 bar. The bar itself
-    /// is measured in release by `seek-cli bench`.
+    /// G13's latency half, as a guard against a pathological slowdown only: a one-character query
+    /// on the fixture answers well inside half a second in a debug build on any machine. The §10 #1
+    /// bar itself is a release-build percentile on the reference machine, printed by `seek-cli
+    /// bench` — a wall-clock bar asserted here failed on a hosted CI runner (33.7 ms against 25 ms)
+    /// with nothing wrong in the code.
     func testG13ShortQueryLatencySmoke() {
         var times: [UInt64] = []
         for _ in 0..<5 { times.append(EvaluationFixture.search("s")?.elapsedNanoseconds ?? .max) }
-        XCTAssertLessThanOrEqual(times.sorted()[2], 25_000_000)
+        XCTAssertLessThanOrEqual(times.sorted()[2], 500_000_000)
     }
 
     // MARK: the runner, driven red
