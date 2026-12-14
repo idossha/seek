@@ -1,0 +1,54 @@
+# Publishes website/ to GitHub Pages — by hand only, and not enabled.
+#
+# The repository is private, so Pages is not switched on and nothing here runs on a push: the only
+# trigger is "Run workflow" (workflow_dispatch). The site is built and tested on every push and pull
+# request by ci.yml's `website` job whether or not it is ever published. To publish: make the
+# repository public (or use a plan whose Pages serves private repositories), set Settings ▸ Pages ▸
+# Source to "GitHub Actions", then run this workflow. The base path comes from configure-pages
+# (`/<repo>/` for a project site), so no config changes.
+name: pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # npm ci and a 1 s build; 10 min means a hung install.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - id: pages
+        uses: actions/configure-pages@v5
+      - working-directory: website
+        run: npm ci --no-audit --no-fund && npm run build
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/.vitepress/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -14,6 +14,11 @@
 #   scripts/check-privacy.sh            scan the working tree; exit 0 clean, 1 findings, 2 cannot scan
 #   scripts/check-privacy.sh --self-test plant each kind of violation in a temp repo; must see red
 #
+# The website (website/, 2026-12-14) is scanned like everything else: its pages, components, scripts,
+# the sample index and the fixtures. Its npm install, build output and caches are gitignored, so they
+# are not scanned (a dependency's author e-mail is not ours to remove); the screenshots are binary and
+# skipped by `git grep -I`, so website/scripts/shots.sh checks each render's text itself.
+#
 # Findings print as `file:line: <kind>` — the matched text is not echoed for denylist terms.
 set -uo pipefail
 
@@ -39,15 +44,18 @@ scan() {
     grep -vE '^\s*(#|$)' "$deny" | sed -E 's/^\s+|\s+$//g' >"$list"
     terms="$(wc -l <"$list" | tr -d ' ')"
     if [ "$terms" -gt 0 ]; then
-      out="$(git -C "$root" grep -nIiF --untracked -f "$list" -- . "${excl[@]}")"
+      # A lockfile's `"integrity": "sha512-…"` is 88 random base64 characters, so a short term can
+      # occur in one by chance (it did, in website/package-lock.json); those lines name no one.
+      out="$(git -C "$root" grep -nIiF --untracked -f "$list" -- . "${excl[@]}" | grep -vE '^[^:]+:[0-9]+:\s*"integrity": "sha[0-9]+-[A-Za-z0-9+/=]+",?$')"
       [ -n "$out" ] && { echo "$out" | sed -E 's/^([^:]+:[0-9]+):.*/\1: term from the local denylist/'; found=1; }
     fi
     rm -f "$list"
   fi
-  local files
+  local files site
   files="$(git -C "$root" ls-files -co --exclude-standard | grep -vc '^\.privacy-denylist$')"
+  site="$(git -C "$root" ls-files -co --exclude-standard -- website | grep -c .)"
   if [ "$found" -eq 0 ]; then
-    echo "check-privacy: clean — $files files, $terms denylist terms"
+    echo "check-privacy: clean — $files files ($site under website/), $terms denylist terms"
   else
     echo "check-privacy: FAIL"
   fi
@@ -78,14 +86,29 @@ self_test() {
     [ "$kind" = deny ] && printf '# local terms\nzanzibarcode\n' >"$t/.privacy-denylist"
     if scan "$t" >/dev/null; then echo "check-privacy self-test: FAIL ($kind not caught)"; return 1; fi
   done
+  # A term that occurs by chance inside a lockfile hash is not a finding; the same term elsewhere is.
+  rm -f "$t/planted.txt"
+  mkdir -p "$t/website"
+  printf '"integrity": "sha512-Qzanzibarcodex9+/=",\n' >"$t/website/package-lock.json"
+  scan "$t" >/dev/null || { echo "check-privacy self-test: FAIL (a lockfile hash was flagged)"; return 1; }
+  rm -f "$t/website/package-lock.json"
   # The denylist itself is never scanned: with only it and clean files present, the scan is clean.
   rm -f "$t/planted.txt"
   scan "$t" >/dev/null || { echo "check-privacy self-test: FAIL (the denylist scanned itself)"; return 1; }
+  # The website's sources are scanned; its ignored install and build output are not.
+  printf 'website/node_modules/\nwebsite/.vitepress/dist/\n' >"$t/.gitignore"
+  mkdir -p "$t/website/node_modules/dep" "$t/website/.vitepress/dist" "$t/website/docs"
+  printf 'author: Jane Doe <jane%sexample.org>\n' "$at" >"$t/website/node_modules/dep/package.json"
+  printf '<p>/Users/''janedoe</p>\n' >"$t/website/.vitepress/dist/index.html"
+  scan "$t" >/dev/null || { echo "check-privacy self-test: FAIL (ignored website output was scanned)"; return 1; }
+  printf 'Open /Users/''janedoe/Papers in the panel.\n' >"$t/website/docs/page.md"
+  if scan "$t" >/dev/null; then echo "check-privacy self-test: FAIL (a website page was not scanned)"; return 1; fi
+  rm -f "$t/website/docs/page.md"
   # Not a repository: cannot scan is 2, never a silent pass.
   local code
   scan "$t/nope" >/dev/null 2>&1; code=$?
   [ "$code" -eq 2 ] || { echo "check-privacy self-test: FAIL (no repo gave $code, want 2)"; return 1; }
-  echo "check-privacy self-test: OK — 5 planted violations red, placeholders and the denylist itself clean, no repo = 2"
+  echo "check-privacy self-test: OK — 6 planted violations red (one in a website page), placeholders, the denylist and ignored website output clean, no repo = 2"
 }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

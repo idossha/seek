@@ -102,3 +102,18 @@ jobs:
           name: bench-report
           path: ${{ runner.temp }}/ci-artifacts/bench.txt
           if-no-files-found: warn
+
+  website:
+    # The site needs Node, not Swift or a Mac; Linux runners start faster and cost less.
+    runs-on: ubuntu-latest
+    # npm ci (~30 s), the Chromium download with its libraries (~1 min), a 1 s build and ~10 s of
+    # headless tests; 15 min means a hung install or server.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: scripts/ci-local.sh website

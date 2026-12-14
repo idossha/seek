@@ -391,13 +391,26 @@ plants each kind of violation in a temporary tree and must see red before CI tru
 
 | Guard | Fails when | Self-test |
 |---|---|---|
-| `scripts/check-privacy.sh` | a tracked or unignored file holds `/Users/<name>` (other than the placeholders `user`, `u`, `x`, `me`, …), an e-mail address, a code-signing team id, or any term of the untracked local denylist `.privacy-denylist` (one term per line, case-insensitive; listed in `.gitignore`; never scanned itself) | home path, e-mail, two team-id forms, a denylist term red; placeholders and the denylist itself clean; no repository = 2 |
+| `scripts/check-privacy.sh` | a tracked or unignored file holds `/Users/<name>` (other than the placeholders `user`, `u`, `x`, `me`, …), an e-mail address, a code-signing team id, or any term of the untracked local denylist `.privacy-denylist` (one term per line, case-insensitive; listed in `.gitignore`; never scanned itself). `website/` sources are scanned; its ignored install and build output are not, and a term inside a lockfile's `integrity` hash is not a finding | home path, e-mail, two team-id forms, a denylist term and a home path in a website page red; placeholders, the denylist itself, ignored website output and a lockfile hash clean; no repository = 2 |
 | `scripts/check-doc-paths.sh` | a backticked repository path in `AGENTS.md`, `README.md` or `docs/*.md` does not exist (placeholders with `<`, `*`, `{`, `$` are skipped) | clean tree green, planted missing path red, no tree = 2 |
 | `scripts/check-frozen-interface.sh [base]` | `core/Sources/SeekAPI/SeekAPI.swift` changed since `base` (default `HEAD~1`, working tree included) without `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` | interface alone red, without the decision log red, complete change green, bad base = 2 |
 | `ImportWallTests.testImportWall` | a file under `core/` imports AppKit, SwiftUI or Cocoa | its regular expression is checked against planted import lines |
 
 The denylist is the owner's: create `.privacy-denylist` at the repository root with the real names
 that must never appear (it stays local; CI checks the generic patterns only).
+
+## Website
+
+`website/` has its own tests (2026-12-14), run by `scripts/ci-local.sh website` on Linux in CI:
+
+| Layer | Command (in `website/`) | Proves |
+|---|---|---|
+| Unit | `npm run test:unit` | the demo matcher follows §3 and §5 on the G and K cases; its answers on the 3,000-entry sample equal `seek-cli query --sample` row by row for 50 relevance queries (`website/tests/unit/agreement.test.ts`); `website/scripts/extract.mjs` catches a key binding, config key, menu title or benchmark figure the site does not know |
+| Browser, headless | `npm run build && npx playwright test` | the demo's first row and emphasised offsets equal the engine's; ↓/↑/⌃N/⌃P/⌃J/⌃K, Tab scope and its chip, ⇧Tab/⌫, ⌘K and its filter, ↩ learning and ↑ recall work; body text ≥ 4.5:1 in light and dark; a crawl of every page makes zero requests off localhost and finds no dead link or console error; keyboard-only use with a visible focus; reduced motion stops the slide |
+
+Chromium runs headless only; no test opens a window. The sample and engine answers are regenerated
+by `website/scripts/export-sample.sh` (its `--check` runs in `guards`, which has Swift); the
+screenshots by `website/scripts/shots.sh` (hidden `--render`, an invented `HOME`).
 
 ## Coverage
 

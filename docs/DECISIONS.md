@@ -752,3 +752,39 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   bench corpus lacks the named entries the demo's example queries need); a Swift test that writes
   the fixture (the website would then depend on running the core's test suite to regenerate data).
   Pinned by `SampleCommandTests`.
+
+## 2026-12-14 — a website, built with VitePress, tested headless
+
+- 2026-12-14 — **`website/`: a landing page with a working demo panel and a short manual, built
+  with VitePress 1.6.4 and a custom theme; tested with `@playwright/test` 1.66.0 and `node --test`**
+  — the owner asked for a first website: one strong live view of the product, exhibits that work,
+  and a quiet left-sidebar manual of short task pages, with real renders, real numbers and nothing
+  from another host. Why each piece:
+  - *VitePress 1.6.4* (the stable line; 2.0 is alpha) supplies Markdown, routing, code highlighting
+    and a build that fails on a dead internal link; the layout and every component are our own
+    (`website/.vitepress/theme/`), so the default theme's top bar, outline rail and search do not
+    ship. A guard in `theme/pages.data.ts` fails the build for a page the hand-written sidebar does
+    not list, and the other way round.
+  - *The demo matcher* (`theme/matcher.ts`) is a TypeScript port of §3 and §5 over a 3,000-entry
+    sample that `seek-cli sample` prints (previous entry). It is held to the engine by
+    `tests/unit/agreement.test.ts` against `seek-cli query --sample` answers committed as a fixture
+    (`website/scripts/export-sample.sh`): at this commit every row of every top 5 of 50 relevance
+    queries is the engine's row, which is stricter than the 90 % top-1 the owner set — a weaker
+    check passed with the app bonus removed.
+  - *Facts on the site are extracted, not typed*: `website/scripts/extract.mjs` reads the key map
+    (`Keys.swift`), the action menus (`Actions.swift`), the config keys (`Config.swift`), §10's bars
+    and the figures in `docs/BENCHMARKS.md` into `website/data/product.json`; `--check` fails CI when
+    any of them changes without the site.
+  - *Screenshots* are `Seek --render panel` output against the fixture engine
+    (`website/scripts/shots.sh`), light and dark, served as the committed PNGs.
+  - *`@playwright/test` 1.66.0*, pinned exactly because it pins the headless Chromium, runs the
+    browser tests headless against the production build; `node --test` (Node 26 runs TypeScript
+    directly) runs the unit tests, so no test runner is added for them.
+  Rejected: hand-written static HTML (no link check, no Markdown, a second templating scheme to
+  maintain); VitePress's default theme (its top bar and look are what the owner asked to avoid);
+  Astro or Next (more machinery for a static site of 26 pages); generating the manual from
+  `README.md` and `docs/` (the owner asked for short task-named pages; the contract stays the source
+  of truth and wins on disagreement); Vitest (node:test suffices); WebP encoding with `sharp` (a
+  native dependency for a few hundred kilobytes of PNG); web fonts (the system font is the panel's
+  own, and nothing may load from another host); analytics and a cookie banner. Publishing is a
+  manual-only workflow (`.github/workflows/pages.yml`), not enabled while the repository is private.

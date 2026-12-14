@@ -74,6 +74,16 @@ with `SEEK_HOME` pointed at a scratch directory so the snapshot is not written t
 9. **A budget that is missed is reported, not relaxed.** Do not raise a §10 bar, shrink the reference
    corpus, or drop a gate relevance case to get green; say which row failed and by how much.
 
+## Website
+
+`website/` is the public site (VitePress, its own npm package; not the contract — where a page
+disagrees with `docs/ARCHITECTURE.md` the page is wrong). `cd website && npm ci && npm run build &&
+npm run preview` serves it on port 4173; `npm test` runs the unit tests, the build and the headless
+browser tests (`scripts/ci-local.sh website` is the CI job). Never hand-edit `website/data/product.json`,
+`website/public/data/sample.json`, `website/tests/fixtures/engine-top.json` or `website/public/shots/`:
+`node website/scripts/extract.mjs`, `website/scripts/export-sample.sh` and `website/scripts/shots.sh`
+write them. A demo-matcher change must keep `tests/unit/agreement.test.ts` green against the engine.
+
 ## Gotchas that still bite
 
 - **macOS file names may be stored decomposed.** `Dörrfeld` can arrive as `o` + U+0308. Compare only

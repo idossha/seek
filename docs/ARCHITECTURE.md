@@ -886,18 +886,19 @@ the paper whose name they are two fifths of (`K-2-cold`); one activation fixes i
 ## 13. CI
 
 `.github/workflows/ci.yml` runs on pull requests and on pushes to `main`, on `macos-15` runners with
-Xcode 26.3 selected (Swift 6.2; macOS 15). Each job is one `scripts/ci-local.sh <job>` call, so every
+Xcode 26.3 selected (Swift 6.2; macOS 15), except `website`, which needs only Node and runs on Linux. Each job is one `scripts/ci-local.sh <job>` call, so every
 job runs locally with the same command; each has a timeout stating why it is that long; a newer run
 for the same branch or PR cancels the older one. No job reads a secret, signs, releases or pushes.
 
 | Job | The sentence it proves |
 |---|---|
-| `guards` | The tree names no real account, address, signing team or (locally) denylisted term; every repository path cited in `AGENTS.md`, `README.md` and `docs/*.md` exists; `SeekAPI.swift` did not change without this file and `docs/DECISIONS.md`; `core/` imports no AppKit. Each guard first proves it can fail (`--self-test`). |
+| `guards` | The tree names no real account, address, signing team or (locally) denylisted term (`website/` sources included); every repository path cited in `AGENTS.md`, `README.md` and `docs/*.md` exists; `SeekAPI.swift` did not change without this file and `docs/DECISIONS.md`; `core/` imports no AppKit; the website's sample index and engine answers are current. Each guard first proves it can fail (`--self-test`). |
 | `core-fast` | The unit, property and relevance tests of the engine pass (`scripts/test.sh fast`). |
 | `core-slow` | The engine's integration tests pass: real temp-tree walks, FSEvents, the snapshot round trip, index equivalence, the fuzzers, and the CLI as a process. |
 | `app-offscreen` | The shell's tests pass against offscreen renders and the fixture engine, and the two hidden end-to-end scripts pass on a debug bundle. Skips, with the printed reason, only when the session has no window server. |
 | `relevance` | Every gate case of the built-in relevance suite holds through a release `seek-cli eval`; the metrics table is uploaded as an artifact. |
 | `bench` | Report only: `seek-cli bench` on a reduced 300,000-entry corpus ran and its table is uploaded. |
+| `website` | On `ubuntu-latest` (Node, no Swift): the site installs from its lockfile; the key table, menus, config keys and speed figures it shows equal what `website/scripts/extract.mjs --check` reads from the Swift sources, this file's §10 and `docs/BENCHMARKS.md`; the demo matcher's unit tests pass, agreement with `seek-cli query --sample` among them; the build passes (it fails on a dead internal link or a page missing from the sidebar); the headless browser tests pass on the built site. That the sample index and engine answers are current is checked in `guards` (`website/scripts/export-sample.sh --check` needs Swift). Publishing is a separate, manual-only workflow (`pages.yml`), not enabled while the repository is private. |
 
 **What CI can and cannot say.** It can say the code builds with the pinned toolchain, every test and
 guard passes on a clean macOS image, and the relevance metrics of the synthetic corpus. It cannot say
@@ -921,7 +922,11 @@ Additive changes are the normal case and are still edits: a new optional field, 
 with a default implementation. **Absent must always reproduce the previous behaviour.**
 
 **Dependency freeze.** There are no third-party dependencies. Adding one is a coordinated change with
-a line in `docs/DECISIONS.md` and a row here.
+a line in `docs/DECISIONS.md` and a row here. The website (`website/`, 2026-12-14) is a separate npm
+package that nothing in `core/` or `app/` builds against or ships; its two development dependencies,
+VitePress 1.6.4 and `@playwright/test` 1.66.0, are pinned exactly in `website/package.json` with a
+committed lockfile and recorded in `docs/DECISIONS.md`; they are not rows here. The website is not
+part of this contract: where a page and this file disagree, this file wins and the page is wrong.
 
 | Dependency | Purpose |
 |---|---|
