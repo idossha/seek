@@ -32,11 +32,13 @@ public enum Renderer {
         public var now: Double?
         /// §4, §8.20: a fixture title → `typo` or `partial`; other hits are `strict`.
         public var tiers: [String: HitTier]?
-        /// §8.18: present opens the action menu on the selected row; `openWith` enters Open With ▸ first.
+        /// §8.18: present opens the action menu on the selected row; `openWith` enters Open With ▸ first,
+        /// `trash` Move to Trash's confirmation level (§8.22).
         public var menu: Menu?
 
         public struct Menu: Decodable {
             public var openWith: Bool?
+            public var trash: Bool?
             public var filter: String?
             public var selected: Int?
         }
@@ -251,8 +253,10 @@ public enum Renderer {
         let recent = (state.recent ?? []).compactMap { title in items.first { $0.title == title }?.path }
         let engine = FixtureEngine(status: state.engineStatus, problems: state.problems ?? [], recent: recent,
                                    tiers: state.tiers ?? [:])
+        // The fixture's paths are fictional: every one "exists", so Move to Trash is drawn where §8.22 offers it.
         let controller = SearchController(engine: engine, opener: RecordingOpener(
-            file: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("seek-render-unused.jsonl")))
+            file: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("seek-render-unused.jsonl")),
+            indexRoots: { engine.indexRoots }, exists: { _ in true })
         let now = state.now.map { Date(timeIntervalSince1970: $0) } ?? FixtureEngine.referenceNow
         let panelController = PanelController(
             controller: controller, fontFamily: state.font, quiet: true, loadIcons: false,
@@ -279,6 +283,10 @@ public enum Renderer {
         if let menu = state.menu, controller.toggleMenu() {
             if menu.openWith == true,
                let index = controller.menu?.items.firstIndex(where: { $0.action == .openWithMenu }) {
+                controller.selectMenuItem(index)
+                controller.runMenuItem()
+            }
+            if menu.trash == true, let index = controller.menu?.items.firstIndex(where: { $0.action == .trashMenu }) {
                 controller.selectMenuItem(index)
                 controller.runMenuItem()
             }

@@ -12,6 +12,8 @@ public protocol EngineLifecycle: AnyObject {
     func stopIndexing()
     /// One line per reported problem (malformed config, unreadable frecency, refused snapshot).
     var problems: [String] { get }
+    /// §8.22: the folders the index walks; Move to Trash is never offered for one of them.
+    var indexRoots: [String] { get }
 }
 
 /// §8.9: whether this process has Full Disk Access, by a readable-probe of a TCC-protected file.
@@ -58,7 +60,8 @@ public final class Shell: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let controller = SearchController(
             engine: engine, opener: settings.makeOpener(), limit: settings.maxResults, historyFile: settings.historyFile,
             templates: LaunchTemplates.resolve(terminal: settings.terminal, editor: settings.editor),
-            apps: fixture ? FixtureAppChooser() : WorkspaceAppChooser())
+            apps: fixture ? FixtureAppChooser() : WorkspaceAppChooser(),
+            indexRoots: { [weak engine = engine as? EngineLifecycle] in engine?.indexRoots ?? [] })
         panel = PanelController(controller: controller, fontFamily: settings.fontFamily, quiet: settings.quiet,
                                 // The fixture engine's paths are fictional: Quick Look and lstat stay off them.
                                 previewSource: fixture ? FixturePreviewSource() : QuickLookPreviewSource(),
@@ -320,7 +323,8 @@ public final class Shell: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .openWith(let p, let app)?: (r.path, r.app) = (p, app)
         case .launch(let argv)?: r.argv = argv
         case .copy(let text)?: r.text = text
-        case .submenu?, nil: break
+        case .trash(let p)?: r.path = p
+        case .submenu?, .back?, nil: break
         }
         return encode(r)
     }

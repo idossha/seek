@@ -30,7 +30,8 @@ true; **current behaviour** — true today, but nothing pins it.
 
 **Non-goals:** file-content search; clipboard history; calculator; snippets; emoji; web search; window
 switching; extensions or plugins; System Settings panes as results; file operations beyond open, reveal
-and copy path; network and external volumes by default (a configured root *is* in scope); sandboxing and
+and copy path — except moving a file or folder to the Trash on an explicit, confirmed user action
+(§8.22; narrowed, not withdrawn, 2026-12-14: no permanent delete, rename, move or copy); network and external volumes by default (a configured root *is* in scope); sandboxing and
 App Store distribution; Intel and macOS < 14.
 
 ---
@@ -425,7 +426,9 @@ Rules:
    opens; `⌘↩` reveals in Finder; `⌘C` copies the path; `Tab` scopes to a folder and `Shift-Tab` —
    or `Backspace` in an empty field — pops one level (§8.15); `⌘Y` turns the preview pane on or off
    (§8.14); `⌘K` opens and closes the action menu (§8.18), and while it is open the arrows, the `⌃`
-   chords, `↩`, `Esc`, `⌘K` and `Backspace` drive the menu and typed text filters it; `Esc` or loss
+   chords, `↩`, `Esc`, `⌘K` and `Backspace` drive the menu and typed text filters it; `⌘⌫` opens Move
+   to Trash's confirmation for the selected row (§8.22; it no longer clears the field to its start,
+   and does nothing inside the menu, with no row or with the panel hidden); `Esc` or loss
    of focus hides (not during a drag, §8.19). Hiding clears the query, the folder scope and history mode.
    The first row is selected after every result update. The table is `KeyMap`, one function shared
    by the panel's key handler and `--ctl key` (`KeyMapTests`).
@@ -461,6 +464,8 @@ Rules:
    (`testAbsentSnapshotIsNotAProblem`).
 10. **Seek changes no system setting on its own.** It does not disable Spotlight's shortcut, quit
     another launcher, or register itself as a login item unless the user runs the command that does.
+    Nor does it change a file on its own: Seek moves an item to the Trash only on an explicit,
+    confirmed user action (§8.22; narrowed, not withdrawn, 2026-12-14).
 11. **A log file for diagnosis, without content.** `seek.log` beside the frecency file (§3), mode
     0600, rotated to `seek.log.1` past 1 MB, so it never exceeds 2 MB. It records launch and
     version, the hotkey registration result (registered, or the OSStatus when the combination is
@@ -552,7 +557,8 @@ Rules:
     Terminal · Open in Editor · Copy Path · Copy Path with `~` · Copy Name · Search in Folder; a
     directory — Open in Finder · Open in Terminal · Search Inside · Copy Path · Copy Path with `~` ·
     Copy Name; an app — Open · Reveal in Finder · Copy Bundle Identifier (when it has one) · Copy
-    Path. Every one is a variant of open, reveal or copy (§1 stands). `↓`/`↑`/`⌃J`/`⌃K`/`⌃N`/`⌃P`
+    Path. Every one is a variant of open, reveal or copy (§1 stands), and a file or folder adds Move
+    to Trash last where §8.22 offers it. `↓`/`↑`/`⌃J`/`⌃K`/`⌃N`/`⌃P`
     move, `↩` runs, typed text filters by case-insensitive substring (`Backspace` edits the filter),
     `⌘K` closes the menu and `Esc` closes it (from Open With ▸ it first backs out one level); the
     panel stays either way, and other keys are swallowed while the menu is open. Open With ▸ is a
@@ -616,6 +622,27 @@ Rules:
     element (field, rows, chip, preview, menu, footer); with a monospaced family every text frame is at
     least the font's line height, rows stay 40 pt and the date column stays right-aligned
     (`testMonospacedFontLaysOutEverywhere`, Menlo). Pinned by `PaletteTests.swift`.
+22. **Move to Trash, behind one confirmation, for files and folders only** (2026-12-14). The ⌘K
+    menu of a file or folder row ends with Move to Trash; `↩` on it opens a second menu level (the
+    Open With ▸ mechanism) titled `Move “<name>” to the Trash?` — `Move the folder “<name>” to the
+    Trash?` for a folder — with Move to Trash selected and Cancel below. `↩` confirms; `Esc` and
+    Cancel back out one level. `⌘⌫` on a selected row opens that same level directly. Nothing trashes
+    in one keystroke, and a trash is never a permanent delete. *Not offered* (`TrashPolicy`): an app
+    (or any `.app` bundle), the home folder, an index root, a volume root (`/`, `/Volumes/<name>`), the
+    scope itself while its folder is listed (§8.15), and anything that no longer exists — `⌘⌫` or the
+    confirmation on such a row drops it with a note; on a refused row `⌘⌫` puts the reason on the
+    status line. *Mechanism*: `Opener.trash`, in the app `NSWorkspace.recycle` (the Finder's move,
+    which keeps Put Back; `FileManager.trashItem` was the alternative). *Failure*: the reason shows on
+    the status line (the footer, until the next search) and nothing else happens. *After a trash*:
+    the panel stays open, the row leaves at once and the selection moves to the row that takes its
+    place; the index catches up through its watcher, and until then (and until the engine's frecent
+    items are rebuilt at the next activation) the shell keeps every path it trashed out of the answers
+    while the path stays gone. Frecency drops the path at its next load (vanished paths,
+    `testRoundTripDropsVanishedPaths`; recents `lstat` each path); the search history holds texts, not
+    paths. No activation and no history entry is recorded. Under `SEEK_NULL_OPEN=1` the trash is
+    recorded and nothing is touched. Excluded: one-keystroke trash, permanent delete, and trashing
+    apps (an app's removal has its own uninstall story). Pinned by `TrashTests` and
+    `scripts/e2e-engine.sh`; the one real `recycle` is on the owner's smoke checklist (docs/TESTING.md).
 
 ---
 
@@ -658,7 +685,8 @@ Rules:
   hierarchy offscreen against a fixture engine, writes the image and a layout file of frames, strings,
   colours, the selected row and the selection highlight's frame (§8.13), then exits. No window is ordered onto a screen.
   The state may set `preview` (§8.14), `scopes` (§8.15), `recent` (§8.16), `screen` (the visible
-  frame the panel is centred on, §8.2), `menu` (open, `filter`, `selected`, `openWith`, §8.18),
+  frame the panel is centred on, §8.2), `menu` (open, `filter`, `selected`, `openWith`, §8.18; `trash`,
+  Move to Trash's confirmation level, §8.22),
   `running` (bundle ids), `tiers` (title → tier) and `now` (the clock, default
   `FixtureEngine.referenceNow`, §8.20); the layout file reports `window` (the panel's screen frame) and
   `screen`, the menu (frame, header, filter, depth, items with frames and the selected one), per row
@@ -671,16 +699,18 @@ Rules:
   the handler-to-front time of a summon (§10 #4; in quiet mode up to, not including, `orderFront`);
   `status` reports the engine status, Full Disk Access, engine problems and the menu's titles.
   `key` names include `tab`, `shift-tab`, `backspace` (pops a scope in an empty field, otherwise
-  deletes the last character as the field would), `cmd-y` and `cmd-k` (§8.18; with the menu open the
-  movement keys, `return` and `escape` drive it); with the menu open `query <text>` sets its filter
-  and `activate [--dry-run]` runs its selected action, replying with the action's title and its
-  `argv` (terminal, editor), `text` (a copy) or `app` (Open With) — a dry run performs and records
-  nothing; every panel reply carries `menu` while it is open; `query`, `key` and `activate` answer
+  deletes the last character as the field would), `cmd-y`, `cmd-k` (§8.18; with the menu open the
+  movement keys, `return` and `escape` drive it) and `cmd-backspace` (§8.22); with the menu open
+  `query <text>` sets its filter and `activate [--dry-run]` runs its selected action, replying with
+  the action's title and its `argv` (terminal, editor), `text` (a copy), `app` (Open With) or `path`
+  (on the trash confirmation's item: what is, or would be, moved to the Trash) — a dry run performs
+  and records nothing; every panel reply carries `menu` while it is open; `query`, `key` and `activate` answer
   with the panel's state after the command (text, selection, hits); every reply, `status` included,
   carries the scope stack (`scopes`), `historyMode` and `preview` (on or off).
   The app runs on the real `Engine`; `SEEK_ENGINE=fixture` selects the fixture engine for shell-only
   end-to-end runs. With `SEEK_QUIET=1` the instance never orders a window front; with
-  `SEEK_NULL_OPEN=1` activations are recorded to a file instead of performed.
+  `SEEK_NULL_OPEN=1` activations are recorded to a file instead of performed, and so is a trash
+  (`{"action":"trash","path":…}`; the item stays where it is, §8.22).
 
 ---
 
@@ -835,6 +865,7 @@ the paper whose name they are two fifths of (`K-2-cold`); one activation fixes i
 | `CentringTests` | §8.2, §8.14: `window.midX == screen.midX` with the pane on, off, with zero rows, on an offset screen, after `⌘Y` both ways and while results change; a screen narrower than 1,060 pt gives 760 pt without the pane |
 | `testRecentLabelOnAnEmptyBoxOnly` | §8.16: "Recent" above the recents, not a row; absent for typed text, a scope or no history |
 | `ActionMenuTests` | §8.18: the list per kind; filter; default argv; substitution never rescans; `testLaunchPassesHostilePathsAsOneArgument`; the menu's keys through the panel; `testMenuReturnRecordsFrecencyAndHistoryLikePlainReturn`; every file action's recorded plan and whether it hides; Open With ▸ and Esc; Search in Folder as Tab; directory and app actions; `--ctl` cmd-k, filter, dry-run argv, activate |
+| `TrashTests` | §8.22: Move to Trash last for files and folders, never apps; the confirmation level from `--render` (title, folder wording, Move to Trash selected over Cancel); `↩` confirms, `Esc` and Cancel back out; `⌘⌫` opens the same level and nothing else (empty, hidden, inside the menu); each refusal; a vanished row dropped with a note; the row leaves and the next takes the selection; a failure on the status line only; `--ctl` cmd-backspace, dry run, the recorded trash with the file left in place |
 | `DragTests` | §8.19: the pasteboard's file URL (file, folder, app bundle) from a private pasteboard; focus loss during a drag does not hide; a drop records and hides; a cancel stays and records nothing; the table's data source and the preview image use the same seam |
 | `AdornmentTests` | §8.20: `testRowDateFormatter` (injected clock and locale); dates, running dot and tier marks from the layout file; marks never move the title; the live provider redraws the dot |
 | `PaletteTests.swift` | §8.21: roles; `testContrast`; `testNoViewHardCodesAColour` with its red self-test; pixels of the highlight, menu card, menu selection, running dot and typo mark in both appearances; a render state's `theme` ignored; the menu's layout; `testMonospacedFontLaysOutEverywhere` |

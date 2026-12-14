@@ -34,10 +34,11 @@ final class ActionMenuView: FlippedView {
         titles = menu.items.map(\.title)
         selected = menu.selected
         let empty = menu.filter.isEmpty
-        let prompt = menu.depth > 1 ? "Open With — type to filter" : "Type to filter actions"
+        // §8.22: a level with its own title (the trash confirmation) shows it instead of the prompt.
+        let prompt = menu.title ?? (menu.depth > 1 ? "Open With — type to filter" : "Type to filter actions")
         header.stringValue = empty ? prompt : menu.filter
         header.font = fonts.regular(PanelMetrics.titleFontSize)
-        header.textColor = empty ? Palette[.placeholder] : Palette[.text]
+        header.textColor = empty && menu.title == nil ? Palette[.placeholder] : Palette[.text]
         rule.color = Palette[.separator]
         selection.color = Palette[.selection]
         while labels.count < max(titles.count, 1) {

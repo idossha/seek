@@ -38,7 +38,9 @@ final class KeyMapTests: XCTestCase {
             // Not ours: other Tab, Backspace and Y chords go to the field (⌥⌫ deletes a word).
             (kVK_Tab, "\t", .control, nil),
             (kVK_Delete, "\u{7f}", .option, nil),
-            (kVK_Delete, "\u{7f}", .command, nil),
+            // §8.22: ⌘⌫ opens Move to Trash's confirmation (it no longer clears the field to its start).
+            (kVK_Delete, "\u{7f}", .command, .trash),
+            (kVK_Delete, "\u{7f}", [.command, .shift], nil),
             (kVK_ANSI_Y, "y", [], nil),
             (kVK_ANSI_Y, "y", [.command, .shift], nil),
             (kVK_Return, "\r", [], .open),
@@ -71,7 +73,7 @@ final class KeyMapTests: XCTestCase {
             "down": .moveDown, "ctrl-n": .selectDown, "ctrl-j": .selectDown, "up": .moveUp, "ctrl-p": .selectUp,
             "ctrl-k": .selectUp, "return": .open, "cmd-return": .reveal, "cmd-c": .copyPath, "escape": .hide,
             "tab": .scopeIn, "shift-tab": .scopeOut, "backspace": .deleteBackward, "cmd-y": .togglePreview,
-            "cmd-k": .toggleMenu,
+            "cmd-k": .toggleMenu, "cmd-backspace": .trash,
         ]
         XCTAssertEqual(Set(KeyMap.names.keys), Set(expected.keys))
         for (name, action) in expected { XCTAssertEqual(KeyMap.action(named: name), action, name) }

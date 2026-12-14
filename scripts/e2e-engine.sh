@@ -141,6 +141,26 @@ last="$(tail -1 "$SEEK_HOME/seek-actions.jsonl")"
 [ "$(json "$last" 'j["action"]')" = "launch" ] || fail "menu action recorded: $last"
 [ "$(json "$last" 'j["argv"]')" = "$WANT" ] || fail "menu argv recorded: $last"
 
+# §8.22: ⌘⌫ on a real file opens the confirmation -> the dry run names the path and records nothing
+# -> activate records the trash through the null opener, the row leaves, the panel stays, the file stays.
+OUT="$TREE/archive/numbat-outside.txt"
+ctl toggle >/dev/null
+reply="$(ctl query numbat outside)"
+[ "$(json "$reply" 'j["hits"][0]["path"]')" = "$OUT" ] || fail "trash: numbat outside rank 1: $reply"
+reply="$(ctl key cmd-backspace)"
+[ "$(json "$reply" 'j["menu"]["items"]')" = "['Move to Trash', 'Cancel']" ] || fail "cmd-backspace confirmation: $reply"
+lines_before="$(wc -l < "$SEEK_HOME/seek-actions.jsonl")"
+reply="$(ctl activate --dry-run)"
+[ "$(json "$reply" 'j["path"]')" = "$OUT" ] || fail "trash dry run: $reply"
+[ "$(wc -l < "$SEEK_HOME/seek-actions.jsonl")" = "$lines_before" ] || fail "trash dry run recorded an action"
+reply="$(ctl activate)"
+[ "$(json "$reply" 'j["shown"]')" = "True" ] || fail "trash hid the panel: $reply"
+[ "$(json "$reply" '"'"$OUT"'" in [h["path"] for h in j["hits"]]')" = "False" ] || fail "trashed row still listed: $reply"
+last="$(tail -1 "$SEEK_HOME/seek-actions.jsonl")"
+[ "$last" = "{\"action\":\"trash\",\"path\":\"$OUT\"}" ] || fail "trash recorded: $last"
+[ -e "$OUT" ] || fail "the null opener moved the file"
+ctl toggle >/dev/null
+
 # Restart from the snapshot: SIGTERM quits like the menu, which writes it.
 kill "$PID"; wait "$PID" 2>/dev/null || true; PID=""
 [ -s "$SEEK_HOME/index.snapshot" ] || fail "no snapshot after quit"
@@ -168,4 +188,4 @@ grep -q "index: ready" "$LOG" || fail "log has no index state line"
 grep -q "summon\|launch: Seek" "$LOG" || fail "log has no launch line"
 if grep -q -e quokka -e wombat -e numbat -e burrow -e "$TREE" "$LOG"; then fail "log contains query text or a tree path"; fi
 
-echo "e2e-engine: OK (new file searchable in ${found} s; frecency learned; Tab scoped and popped; ⌘K recorded the terminal argv; restart answered from the snapshot and ↑ recalled the query; log clean)"
+echo "e2e-engine: OK (new file searchable in ${found} s; frecency learned; Tab scoped and popped; ⌘K recorded the terminal argv; ⌘⌫ recorded a trash and left the file; restart answered from the snapshot and ↑ recalled the query; log clean)"

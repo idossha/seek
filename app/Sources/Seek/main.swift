@@ -11,6 +11,7 @@ import SeekShell
 extension Engine: EngineLifecycle {
     public func startIndexing() { start(watch: true) }
     public func stopIndexing() { stop() }
+    public var indexRoots: [String] { scope.roots }
 }
 
 /// Open Config's text for a missing file: every key at its default, roots in `~` form.

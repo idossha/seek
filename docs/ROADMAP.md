@@ -91,6 +91,11 @@ redacted to case ids (`seek-cli eval --real`; `--show-paths` opts out). Proved b
 `EvalCommandTests` (redaction on a temp cases file, the SKIP path) and by the owner's run (20/20 gate
 cases). Not proved: anything in CI, which has no cases file.
 
+**Move to Trash (2026-12-14).** ⌘K ▸ Move to Trash for files and folders, and ⌘⌫, open one
+confirmation level; ↩ moves the item to the Trash through `NSWorkspace.recycle`, the row leaves and
+the panel stays (§8.22; §1 and §8.10 narrowed). Proved by `TrashTests` and `scripts/e2e-engine.sh`,
+all through the null opener. Not proved: the real move and Put Back (owner's checklist item 18).
+
 ## What is next
 
 ### Beta (owner's hands-on check)

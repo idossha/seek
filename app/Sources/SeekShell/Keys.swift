@@ -7,9 +7,10 @@ import Carbon.HIToolbox
 /// (`selectDown`/`selectUp`) only ever move the selection. `deleteBackward` is consumed only when
 /// it pops a folder scope (§8.15); otherwise the key goes to the text field. `toggleMenu` (⌘K) opens
 /// and closes the action menu (§8.18); while it is open the same actions drive the menu instead.
+/// `trash` (⌘⌫) opens Move to Trash's confirmation for the selected row (§8.22); it never trashes.
 public enum KeyAction: String, Codable, Sendable {
     case moveDown, moveUp, selectDown, selectUp, open, reveal, copyPath, hide
-    case scopeIn, scopeOut, deleteBackward, togglePreview, toggleMenu
+    case scopeIn, scopeOut, deleteBackward, togglePreview, toggleMenu, trash
 }
 
 /// The single key → action table. The panel's `sendEvent` and `--ctl key <name>` both go through
@@ -33,6 +34,7 @@ public enum KeyMap {
         case kVK_Tab where mods.isEmpty: return .scopeIn
         case kVK_Tab where mods == .shift: return .scopeOut
         case kVK_Delete where mods.isEmpty: return .deleteBackward
+        case kVK_Delete where mods == .command: return .trash
         default: break
         }
         if mods == .control {
@@ -63,6 +65,7 @@ public enum KeyMap {
         "tab": (UInt16(kVK_Tab), "\t", []),
         "shift-tab": (UInt16(kVK_Tab), "\u{19}", .shift),
         "backspace": (UInt16(kVK_Delete), "\u{7f}", []),
+        "cmd-backspace": (UInt16(kVK_Delete), "\u{7f}", .command),
         "cmd-y": (UInt16(kVK_ANSI_Y), "y", .command),
         "cmd-k": (UInt16(kVK_ANSI_K), "k", .command),
     ]

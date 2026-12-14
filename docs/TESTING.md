@@ -249,6 +249,7 @@ to `$SEEK_HOME/seek.log` (§8.11).
 | `MotionTests.swift` | §8.13 through a quiet `PanelController`: a selection move does no full reload and reconfigures exactly two cells; the highlight's frame equals the selected row's `rect(ofRow:)`; N rapid moves land on row N fully visible with only the first animated, with animations on and off; a snap cancels a running scroll and slide; Reduce Motion starts no animation; summon never animates |
 | `PreviewTests.swift` | §8.14 from the layout file and PNG: pane frame right of the 760 pt list, panel width with and without the pane, file/folder/app text lines, the thumbnail's size and centre pixel (fixture colour) with a margin pixel that is not; live panel: holding ↓ requests one thumbnail, a 1 s thumbnail delays neither a move nor a query, no thumbnail for a dataless file, the cache, ⌘Y persisted in `state.json` and tolerant; one real Quick Look thumbnail of a generated PNG (skips with a printed reason if the service returns nothing) |
 | `ActionMenuTests.swift` | §8.18: the action list per kind, the filter, the default and resolved argv templates, single-pass substitution, hostile paths through a real `Process` (`/usr/bin/touch` in a temp dir), program resolution; through a quiet panel: the menu's keys, Esc / ⌘K closing only the menu, ↩ recording exactly as a plain ↩, every file action's recorded plan, Open With ▸, Search in Folder as Tab, folder and app actions; `--ctl` cmd-k / filter / dry-run argv / activate over a socket |
+| `TrashTests.swift` | §8.22: Move to Trash per kind; the confirmation level from `--render`; `↩`, `Esc`, Cancel; `⌘⌫` routing (and nothing when empty, hidden or inside the menu); every refusal; a vanished row dropped with a note; row removal and selection; a failure on the status line; `--ctl` cmd-backspace, dry run and the recorded trash. Fixture files are created in a temp home; no opener touches the real Trash (the real `recycle` is checklist item 18) |
 | `DragTests.swift` | §8.19 seams without a drag session: file URL on a private named pasteboard, focus loss ignored during a drag, drop records and hides, cancel stays, the table's data source and the preview image share the seam |
 | `PaletteTests.swift` | §8.20–8.21: `testRowDateFormatter`; dates, running dot, tier marks and title frames from the layout file; the live running provider; token roles; `testContrast` (prints each excluded pair's ratio); `testNoViewHardCodesAColour` with a red self-test; pixels of highlight, menu card, menu selection, dot and mark in both appearances; a render state's `theme` ignored; the menu's layout; Menlo everywhere (`testMonospacedFontLaysOutEverywhere`). `--render` draws in sRGB whatever display is attached, so the translucent `system` colours blend the same on every machine |
 | `CentringTests.swift` | §8.2: the panel's screen frame is centred on the injected visible frame with the pane on, off, with zero rows, on an offset screen and after ⌘Y both ways; results changing never change its x or width; a 1,000 pt screen gives 760 pt without the pane |
@@ -349,7 +350,10 @@ then `burrow/numbat-inside.txt`, `query numbat` returns only the file inside, `k
 Privacy-pane URL; §8.18: `key cmd-k` on the top `quokka` hit, `query terminal` filters to "Open Folder in
 Terminal", `activate --dry-run` reports the default terminal argv (Ghostty's when
 `/Applications/Ghostty.app` exists, else Terminal.app's) and records nothing, `activate` records that
-argv as a `launch` line and hides; SIGTERM quits with the socket removed and `index.snapshot` written; after relaunch
+argv as a `launch` line and hides; §8.22: `query numbat outside` → `key cmd-backspace` opens the
+confirmation (Move to Trash, Cancel), `activate --dry-run` names `archive/numbat-outside.txt` and
+records nothing, `activate` records `{"action":"trash","path":…}`, keeps the panel shown, drops the
+row, and the file is still there (the null opener touches nothing); SIGTERM quits with the socket removed and `index.snapshot` written; after relaunch
 `lastFullScan` is unchanged (no walk) and both answers hold, and `key up` in an empty box enters
 history mode with `quokka` searched, `key down` restores the empty draft (§8.17); `seek.log` has an
 `index: ready` line and contains neither query nor any tree path.
@@ -495,3 +499,11 @@ Keep `tail -f ~/Library/Application\ Support/Seek/seek.log` open in a terminal.
     `"font": "Menlo"`, quit and reopen: every text is in Menlo (field, rows, chip, preview, card,
     footer) with nothing cut off. Judge: the dot and mark sizes in light and dark mode.
 
+18. **Move to Trash (§8.22) — the one real trash; no test does this.** Make a scratch file
+    (`touch ~/Desktop/seek-trash-check.txt`), find it, `⌘⌫`: the card asks `Move
+    “seek-trash-check.txt” to the Trash?` with Move to Trash selected and Cancel below; `Esc` backs
+    out and nothing moves. `⌘⌫` again, `↩`: the row leaves at once, the panel stays, and the file is in
+    the Trash. In Finder's Trash, right-click it: **Put Back** must be offered and return it to the
+    Desktop (this is what `NSWorkspace.recycle` was chosen for; if Put Back is missing, report it). A
+    folder's card says "the folder"; an app, your home folder and an indexed folder have no Move to
+    Trash in `⌘K`.

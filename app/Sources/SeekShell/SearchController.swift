@@ -34,15 +34,31 @@ public final class SearchController {
     public private(set) var recall: HistoryRecall?
     let historyFile: URL?
 
+    /// §8.22: one line for the status line (a failed or impossible trash); cleared by the next search.
+    public private(set) var note: String?
+    /// §8.22: what Move to Trash refuses (`TrashPolicy`) and whether a path still exists.
+    let home: String
+    let indexRoots: () -> [String]
+    let exists: (String) -> Bool
+    /// §8.22: paths this process moved to the Trash, kept out of answers while they stay gone: the
+    /// index catches up through the watcher, but the engine's frecent items are rebuilt only on the
+    /// next activation, so without this a trashed favourite would come back until then.
+    private var trashed: Set<String> = []
+
     private var generation = 0
 
     public init(engine: SearchEngine, opener: Opener, limit: Int = 50, historyFile: URL? = nil,
-                templates: LaunchTemplates = .defaults(ghosttyInstalled: false), apps: AppChooser = FixtureAppChooser()) {
+                templates: LaunchTemplates = .defaults(ghosttyInstalled: false), apps: AppChooser = FixtureAppChooser(),
+                home: String = NSHomeDirectory(), indexRoots: @escaping () -> [String] = { [] },
+                exists: @escaping (String) -> Bool = { (try? FileManager.default.attributesOfItem(atPath: $0)) != nil }) {
         self.engine = engine
         self.opener = opener
         self.limit = limit
         self.templates = templates
         self.apps = apps
+        self.home = home
+        self.indexRoots = indexRoots
+        self.exists = exists
         self.historyFile = historyFile
         let loaded = StateFile.load(SearchHistory.self, from: historyFile, what: "search history")
         history = loaded.value ?? SearchHistory()
@@ -72,6 +88,7 @@ public final class SearchController {
         generation += 1
         let mine = generation
         query = text
+        note = nil
         let request = SearchQuery(text: text, limit: limit, scope: scope)
         let engine = self.engine
         latest = Task.detached(priority: .userInitiated) { [weak self] in
@@ -82,7 +99,7 @@ public final class SearchController {
 
     private func accept(_ response: SearchResponse?, generation answered: Int) {
         guard answered == generation, let response else { return }
-        hits = response.hits
+        hits = trashed.isEmpty ? response.hits : response.hits.filter { !trashed.contains($0.path) || exists($0.path) }
         self.answered = response.query
         selectedIndex = hits.isEmpty ? nil : 0  // §8.4: first row selected after every update
         onUpdate?()
@@ -212,9 +229,44 @@ public final class SearchController {
             menu = nil
         } else if let hit = selectedHit {
             recall = nil
-            menu = ActionMenu(hit: hit)
+            menu = ActionMenu(hit: hit, trash: offersTrash(hit))
         }
         return menu != nil
+    }
+
+    // MARK: Move to Trash (§8.22)
+
+    /// Whether Move to Trash is offered for `hit`: a file or folder `TrashPolicy` allows, still on disk.
+    public func offersTrash(_ hit: SearchHit) -> Bool {
+        TrashPolicy.refusal(hit, home: home, indexRoots: indexRoots(), scope: listedScope) == nil && exists(hit.path)
+    }
+
+    /// The scope while its folder is being listed (empty text): the folder itself is one of the refusals.
+    var listedScope: String? { query.trimmingCharacters(in: .whitespaces).isEmpty ? scope : nil }
+
+    /// ⌘⌫: opens the same confirmation as ⌘K ▸ Move to Trash for the selected row. Nothing without a
+    /// row; a row that no longer exists is dropped with a note; a refused row gets a note.
+    public func requestTrash() {
+        guard menu == nil, let hit = selectedHit else { return }
+        guard exists(hit.path) else { return drop(hit, note: "“\(hit.title)” no longer exists") }
+        guard offersTrash(hit) else {
+            note = "Move to Trash is not offered for \(TrashPolicy.refusal(hit, home: home, indexRoots: indexRoots(), scope: listedScope) ?? "this item")"
+            return
+        }
+        recall = nil
+        menu = ActionMenu(hit: hit, trash: true)
+        menu?.push(ActionList.trashConfirm, title: ActionList.trashQuestion(for: hit))
+    }
+
+    /// Removes `hit`'s row at once; the selection moves to the row that takes its place.
+    private func drop(_ hit: SearchHit, note: String? = nil) {
+        trashed.insert(hit.path)
+        if let i = hits.firstIndex(where: { $0.path == hit.path }) {
+            hits.remove(at: i)
+            selectedIndex = hits.isEmpty ? nil : min(i, hits.count - 1)
+        }
+        self.note = note
+        onUpdate?()
     }
 
     public func closeMenu() { menu = nil }
@@ -244,6 +296,9 @@ public final class SearchController {
         case .copyName: return .copy((path as NSString).lastPathComponent)
         case .copyBundleID: return .copy(hit.bundleID ?? "")
         case .scopeIn: return .scope(dir)
+        case .trashMenu: return .submenu(ActionList.trashConfirm)
+        case .trash: return .trash(path)
+        case .cancel: return .back
         }
     }
 
@@ -258,11 +313,32 @@ public final class SearchController {
         if dryRun { return (item, plan, false) }
         switch plan {
         case .submenu(let level):
-            menu?.push(level)
+            menu?.push(level, title: item.action == .trashMenu ? ActionList.trashQuestion(for: m.hit) : nil)
             return (item, plan, false)
         case .scope(let folder):
             menu = nil
             enter(scope: folder)
+            return (item, plan, false)
+        case .back:
+            _ = menu?.pop()
+            return (item, plan, false)
+        case .trash(let path):
+            // §8.22: nothing is recorded (it is not an activation); the panel stays.
+            menu = nil
+            let hit = m.hit
+            guard exists(path) else {
+                drop(hit, note: "“\(hit.title)” no longer exists")
+                return (item, plan, false)
+            }
+            opener.trash(path: path) { [weak self] failure in
+                guard let self else { return }
+                if let failure {
+                    self.note = "Could not move “\(hit.title)” to the Trash: \(failure)"
+                    self.onUpdate?()
+                } else {
+                    self.drop(hit)
+                }
+            }
             return (item, plan, false)
         default: break
         }
@@ -274,7 +350,7 @@ public final class SearchController {
         case .openWith(let p, let app): opener.open(path: p, withApplication: app)
         case .launch(let argv): opener.launch(argv)
         case .copy(let text): item.action == .copyPath ? opener.copyPath(text) : opener.copy(text)
-        case .submenu, .scope: break
+        case .submenu, .scope, .trash, .back: break
         }
         return (item, plan, !item.action.isCopy)
     }

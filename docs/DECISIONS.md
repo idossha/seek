@@ -701,3 +701,29 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   from the commit that changes ranking (`scripts/regen-scope-digests.sh <commit>`, default HEAD) and
   keep catching unintended changes to any of the 24 answers. Alternative rejected: deleting the test
   (the byte-level guard is what catches an accidental score change).
+
+## 2026-12-14 — Move to Trash, behind one confirmation (§8.22; §1 and §8.10 narrowed)
+
+- 2026-12-14 — **Seek moves a file or folder to the Trash, only on an explicit, confirmed user
+  action** — the owner asked for a delete function in the ⌘K palette. §1's "file operations beyond
+  open, reveal and copy path" and §8.10's "changes nothing on its own" are narrowed in place, not
+  withdrawn: nothing else changes a file, and nothing ever deletes one. The design: the last ⌘K item
+  of a file or folder opens a second menu level (Open With ▸'s mechanism, so the panel's keys and
+  `--ctl` drive it) that names the item and says when it is a folder, Move to Trash selected over
+  Cancel; ⌘⌫ opens the same level. `NSWorkspace.recycle` over `FileManager.trashItem`: recycle is
+  the Finder's own move and is expected to keep Put Back, which `trashItem` is reported not to —
+  not verified here, because no test may touch the real Trash; it is the owner's smoke checklist
+  item 18. Refused: apps (and any `.app` bundle), the home folder, index roots, volume roots, the
+  listed scope itself, and vanished items (dropped with a note). After a trash the row leaves at
+  once and the selection moves to the row that takes its place; nothing is recorded as an
+  activation. Checked while building it: frecency drops a vanished path at load and recents
+  `lstat` each path, but the engine's frecent items are rebuilt only at the next activation, so a
+  trashed favourite could come back in an answer within the session; the shell therefore keeps the
+  paths it trashed out of answers while they stay gone. ⌘⌫ was the field's "delete to the line
+  start"; it is now this key (plain ⌫ is unchanged). Pinned by `TrashTests`,
+  `KeyMapTests.testContractKeys` and the trash step of `scripts/e2e-engine.sh`. Alternatives
+  rejected: one-keystroke trash (a slip on a launcher's hottest keys must not move a file);
+  permanent delete (no recovery, and nothing a launcher needs); trashing apps (removing an app has
+  its own uninstall story, and an app row may stand for a system bundle); a system alert for the
+  confirmation (it runs its own event loop, takes focus, and `--ctl` could not drive it — §8.18's
+  reason for not using `NSMenu`).

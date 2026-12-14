@@ -53,6 +53,7 @@ registered` — pick another `hotkey` in the config.
 | `Shift-Tab`, or `⌫` in an empty box | leave the folder (one level) |
 | `⌘Y` | show or hide the preview pane |
 | `⌘K` | actions for the selected item (see below) |
+| `⌘⌫` | move the selected file or folder to the Trash — asks first (see below) |
 | `Esc` | hide (clears the text, the folder and the recall) |
 
 **Actions (⌘K).** A small list of what you can do with the selected item opens over the results.
@@ -62,11 +63,15 @@ remembered); copies keep the panel open, everything else hides it.
 
 | Item | Actions |
 |---|---|
-| File | Open · Reveal in Finder · Open With ▸ (the apps macOS offers, default first; `Esc` backs out) · Open Folder in Terminal · Open in Editor · Copy Path · Copy Path with `~` · Copy Name · Search in Folder |
-| Folder | Open in Finder · Open in Terminal · Search Inside · Copy Path · Copy Path with `~` · Copy Name |
+| File | Open · Reveal in Finder · Open With ▸ (the apps macOS offers, default first; `Esc` backs out) · Open Folder in Terminal · Open in Editor · Copy Path · Copy Path with `~` · Copy Name · Search in Folder · Move to Trash |
+| Folder | Open in Finder · Open in Terminal · Search Inside · Copy Path · Copy Path with `~` · Copy Name · Move to Trash |
 | App | Open · Reveal in Finder · Copy Bundle Identifier · Copy Path |
 
-Seek never moves, renames or deletes anything.
+**Move to Trash** asks once: the card names the item (and says when it is a folder), with Move to
+Trash selected and Cancel below; `↩` moves it to the Trash, `Esc` backs out. The row disappears and
+the panel stays; it is in the Trash, never deleted. It is not offered for apps, your home folder, the
+folders Seek indexes, volumes, or the folder you are listing. Seek never deletes anything
+permanently, and never renames or moves anything else.
 
 **Drag out.** Drag a file, folder or app row — or the preview picture — into another app (a Slack
 message, a mail, a browser upload, a Finder window). The panel stays while you drag and hides when

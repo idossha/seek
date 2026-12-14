@@ -205,4 +205,6 @@ extension FixtureEngine: EngineLifecycle {
     public func startIndexing() { lock.withLock { lifecycle.append("start") } }
     public func stopIndexing() { lock.withLock { lifecycle.append("stop") } }
     public var problems: [String] { lock.withLock { reported } }
+    /// §8.22: two of the fixture's folders stand for the walked roots.
+    public var indexRoots: [String] { [home + "/Documents", home + "/Projects"] }
 }

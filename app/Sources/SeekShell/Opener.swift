@@ -18,6 +18,9 @@ public protocol Opener: AnyObject {
     func launch(_ argv: [String])
     /// §8.18 the copy variants (a `~` path, a name, a bundle identifier).
     func copy(_ text: String)
+    /// §8.22: moves `path` to the Trash — never a permanent delete — and calls `done` on the main
+    /// queue with nil, or with the reason it failed.
+    func trash(path: String, done: @escaping @MainActor (String?) -> Void)
 }
 
 extension Opener {
@@ -25,6 +28,9 @@ extension Opener {
     public func open(path: String, withApplication app: String) {}
     public func launch(_ argv: [String]) {}
     public func copy(_ text: String) { copyPath(text) }
+    public func trash(path: String, done: @escaping @MainActor (String?) -> Void) {
+        Task { @MainActor in done("this opener cannot move items to the Trash") }
+    }
 }
 
 public final class WorkspaceOpener: Opener {
@@ -41,6 +47,15 @@ public final class WorkspaceOpener: Opener {
                                 configuration: NSWorkspace.OpenConfiguration())
     }
     public func copy(_ text: String) { copyPath(text) }
+
+    /// §8.22: `NSWorkspace.recycle`, the Finder's own move to the Trash (it records where the item
+    /// came from, for Put Back); `FileManager.trashItem` is the alternative not taken. Asynchronous.
+    public func trash(path: String, done: @escaping @MainActor (String?) -> Void) {
+        NSWorkspace.shared.recycle([URL(fileURLWithPath: path)]) { _, error in
+            let reason = error?.localizedDescription
+            Task { @MainActor in done(reason) }
+        }
+    }
 
     public func launch(_ argv: [String]) {
         guard let program = argv.first, let executable = Self.resolve(program) else {
@@ -90,6 +105,11 @@ public final class RecordingOpener: Opener {
     public func open(path: String, withApplication app: String) { write(["action": "openWith", "path": path, "app": app]) }
     public func launch(_ argv: [String]) { write(["action": "launch", "argv": argv]) }
     public func copy(_ text: String) { write(["action": "copy", "text": text]) }
+    /// §8.22: recorded, never performed — the item stays where it is; the trash is reported done.
+    public func trash(path: String, done: @escaping @MainActor (String?) -> Void) {
+        record("trash", path)
+        MainActor.assumeIsolated { done(nil) }
+    }
 
     private func record(_ action: String, _ path: String) { write(["action": action, "path": path]) }
 

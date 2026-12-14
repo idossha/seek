@@ -32,7 +32,7 @@ final class ActionListTests: XCTestCase {
         var noID = app
         noID.bundleID = nil
         XCTAssertEqual(ActionList.items(for: noID).map(\.title), ["Open", "Reveal in Finder", "Copy Path"])
-        // §1: nothing that changes a file is ever offered.
+        // §1: nothing that changes a file is offered unless §8.22 allows Move to Trash (TrashTests).
         let all = [file, folder, app].flatMap { ActionList.items(for: $0).map { $0.title.lowercased() } }
         for word in ["trash", "delete", "rename", "move", "duplicate"] {
             XCTAssertFalse(all.contains { $0.contains(word) }, word)
@@ -127,8 +127,9 @@ final class ActionMenuPanelTests: XCTestCase {
     func make(_ text: String) async -> (PanelController, FixtureEngine, RecordingOpener) {
         let engine = FixtureEngine()
         let opener = RecordingOpener(file: dir.appendingPathComponent("actions-\(UUID().uuidString).jsonl"))
+        // The fixture's paths are fictional: none "exists", so Move to Trash (§8.22, TrashTests) is never offered here.
         let controller = SearchController(engine: engine, opener: opener, historyFile: dir.appendingPathComponent("h-\(UUID().uuidString).json"),
-                                          templates: templates)
+                                          templates: templates, exists: { _ in false })
         let pc = PanelController(controller: controller, fontFamily: nil, quiet: true, loadIcons: false, previewRestDelay: 0)
         pc.show()
         pc.type(text)

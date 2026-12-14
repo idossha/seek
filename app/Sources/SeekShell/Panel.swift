@@ -596,7 +596,8 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
     func reload() {
         footerText = DisplayText.footer(
             controller.engine.status(),
-            problems: ((controller.engine as? EngineLifecycle)?.problems ?? []) + shellProblems + ownProblems)
+            problems: ((controller.engine as? EngineLifecycle)?.problems ?? []) + shellProblems + ownProblems
+                + [controller.note].compactMap { $0 })
         footer.stringValue = footerText ?? ""
         preview.show(previewShown ? controller.selectedHit : nil)
         menuView.isHidden = controller.menu == nil
@@ -847,6 +848,7 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         case .deleteBackward: guard controller.deleteBackward() else { return false }
         case .togglePreview: setPreview(!previewOn)
         case .toggleMenu: controller.toggleMenu()
+        case .trash: guard isShown else { return true }; controller.requestTrash()
         case .open, .reveal, .copyPath:
             guard controller.activate(action) != nil else { return true }
             if action != .copyPath { hide() }
