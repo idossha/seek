@@ -592,13 +592,18 @@ Rules:
   delta segment, or through the `Engine` with the corpus's apps and 2,000 frecent files (`--engine`);
   on the synthetic corpus also the same queries scoped to the home directory and to the paper
   library (rows `in ~`, `in lib`, §5.9); exits non-zero when a §10 bar is missed.
-* `seek-cli eval [--cases <file>] [--real] [--json]` — the relevance evaluation (§12). With no
+* `seek-cli eval [--cases <file>] [--real] [--redact | --show-paths] [--json]` — the relevance evaluation (§12). With no
   arguments, the built-in cases on the synthetic corpus, in a temporary state directory; `--cases`
   reads a cases file instead; `--real` runs a cases file (default `~/.config/seek/eval-cases.json`,
   private, never in the repository) against the real index built from the configured scope, skipping
   cases that need activations; it reads the scope only, but the index writes its snapshot under
   `SEEK_HOME`, so run it with `SEEK_HOME` pointed at a scratch directory (AGENTS.md). Prints the per-category table, top-1, top-3 and MRR, or the
   report as JSON; exit 0, 1 when a gate case fails, 2 when the cases file is missing or invalid.
+  Under `--real` the report is redacted to case ids, categories (a category not in the built-in
+  suite prints as `category-N`), ranks and counts — no query, path or title; `--show-paths` opts out
+  and `--redact` applies it to any run (`testRedactKeepsQueriesPathsAndPrivateCategoriesOut`).
+  `scripts/test.sh real` runs it in release with a scratch `SEEK_HOME` and is the last layer of
+  `scripts/test.sh all`; without the file it prints `SKIP` with the reason.
 * `seek-cli doctor` — effective scope, configured roots that are missing, unreadable roots, snapshot
   age and validity, config and frecency problems, app count, and whether an FSEvents stream starts on
   the roots and the snapshot's history is resumable. Reads only.

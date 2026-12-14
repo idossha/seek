@@ -618,3 +618,20 @@ Measurement provenance: `[M2Max]` = Apple M2 Max (8P+4E), 32 GB, macOS 15.7.3, A
   choice is configuration nobody can use); reporting `theme` as a problem (it would flag a file
   that was valid yesterday, and no other unknown key is reported); keeping the Tokyo Night table
   unreachable "for later" (dead code the contrast test would have to keep excusing).
+
+## 2026-12-14 — the real-search layer
+
+- 2026-12-14 — **The private real-index cases are a test layer, and their report is redacted by
+  default (§9, §12)** — the owner's cases file now holds probes from their own search history, and
+  the only proof that ranking works on their disk is that file against their index; leaving it a
+  manual command meant it ran when someone remembered. `scripts/test.sh real` (and the last step of
+  `all`) builds `seek-cli` in release, points `SEEK_HOME` at a scratch directory and runs `eval
+  --real`; a gate failure fails the run, and a machine without the file — CI, every other machine —
+  prints `SKIP` with the reason before building anything, so the CI job list is unchanged. Redaction
+  is the default under `--real` because the output lands in agents' transcripts and logs: ids,
+  categories, ranks and counts carry the verdict, while queries, paths and titles carry the owner's
+  files; a category the file invented is free text and is aliased too. Alternatives rejected:
+  redaction as an opt-in flag (the default run is the one that leaks); a separate script beside
+  `e2e-real.sh` (it launches the app and measures summons — a different, slower question); copying
+  the owner's config into the scratch home (the run would read user state; it uses the default
+  scope, as `seek-cli eval --real` under a scratch `SEEK_HOME` always has).

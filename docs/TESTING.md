@@ -17,11 +17,12 @@ the layout file, a `--ctl` reply or a pixel read from the PNG — never "the scr
 | Command | Runs | Measured 2026-12-14 `[M2Max]`, loaded machine |
 |---|---|---|
 | `scripts/test.sh fast` | core unit + property + relevance (`SeekAPITests`, `SeekCoreTests`), prints the relevance table | 59 tests in ≈ 10 s after a warm build |
-| `scripts/test.sh all` | `scripts/ci-local.sh guards core-fast core-slow app-offscreen`: guards, every core and app test, both hidden end-to-end scripts | see the layer table |
+| `scripts/test.sh all` | `scripts/ci-local.sh guards core-fast core-slow app-offscreen`: guards, every core and app test, both hidden end-to-end scripts; then the real-search layer | see the layer table |
+| `scripts/test.sh real` | the real-search layer alone: the private cases file against the real index, redacted | ≈ 25 s with the file (release build warm, 612 k entries); instant `SKIP` without it |
 | `scripts/test.sh coverage` | `scripts/coverage.sh`: both packages with coverage, per-file and per-target table, floors | ≈ 90 s |
 | `scripts/ci-local.sh [job…]` | the CI jobs exactly as `.github/workflows/ci.yml` runs them | see §13 |
 | `swift test --package-path core --filter <Class>/<test>` | one test while iterating | — |
-| `core/.build/debug/seek-cli eval` | the relevance evaluation as a command (`--cases <file>`, `--real`, `--json`) | ≈ 4 s debug |
+| `core/.build/debug/seek-cli eval` | the relevance evaluation as a command (`--cases <file>`, `--real`, `--redact` / `--show-paths`, `--json`) | ≈ 4 s debug |
 
 ## The layers
 
@@ -34,6 +35,7 @@ the layout file, a `--ctl` reply or a pixel read from the PNG — never "the scr
 | Integration | the index on real temp trees: walk, exclusions, FSEvents, snapshot round trip, incremental = fresh walk, scope on real folders; the CLI as a process | TCC-protected folders and the user's real volumes | `core/Tests/SeekCoreIntegrationTests`, `core/Tests/SeekCLITests` | `scripts/ci-local.sh core-slow` | ≈ 45 s |
 | UI offscreen | the panel's layout, pixels, keys, menus and flows through a quiet `PanelController` and `--render` | compositing, focus, the live hotkey, real `open` | `app/Tests/SeekShellTests` | `swift test --package-path app` | ≈ 6 s (+ build) |
 | End to end, hidden | the bundled binary over `--ctl`: fixture engine, then the real engine on a temp tree | the user's home directory (that is `e2e-real.sh`, owner only) | `scripts/e2e-quiet.sh`, `scripts/e2e-engine.sh` | `scripts/ci-local.sh app-offscreen` (builds a debug bundle) | ≈ 10 s each after the bundle |
+| Real search | every `gate` case of the owner's private cases file holds on the real index of their machine, through a release `seek-cli eval --real` with `SEEK_HOME` in a scratch directory; prints the per-category table and the tracked cases' ranks, redacted to case ids (a gate failure fails `test.sh all`) | anything in CI or on another machine (no cases file there: `SKIP` with the reason); cases that record activations (skipped, they would write frecency); the owner's config (`SEEK_HOME` makes the run use the default scope) | `scripts/test.sh` (`real()`), `core/Sources/seek-cli/Eval.swift` | `scripts/test.sh real` (also the last step of `all`) | ≈ 25 s |
 | Performance | §10 percentiles on the 1.2 M reference corpus, in release | anything on a debug build or a shared runner | `core/Sources/seek-cli/main.swift` | `swift build -c release --package-path core && core/.build/release/seek-cli bench --entries 1200000` | ≈ 1 min per run |
 
 Runtimes are wall-clock on `[M2Max]` while another workload held five or more cores (load average
@@ -115,7 +117,12 @@ without it `e2e-real.sh` prints `SKIP` with the reason and exits 0. Format:
 ```
 
 Run it with `SEEK_HOME` at a scratch directory (`SEEK_HOME=<scratch> seek-cli eval --real`), because
-building the index writes its snapshot there.
+building the index writes its snapshot there — or let `scripts/test.sh real` do both (release build,
+scratch home, `SEEK_EVAL_CASES` honoured). Under `--real` the report is **redacted**: case ids,
+categories (a category the file invented prints as `category-N`), ranks and counts — no query, path or
+title, so the run can be pasted into an agent's transcript or a log. `--show-paths` prints them for the
+owner's own terminal; `--redact` redacts any run (how `EvalCommandTests` pins the redaction on a temp
+cases file and the synthetic corpus).
 
 ## Unit (core)
 

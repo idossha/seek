@@ -11,7 +11,8 @@ comments and tests. `docs/ROADMAP.md` says what is open and what proves each ite
 
 - `scripts/test.sh fast` — core unit + property + relevance tests and the relevance table (≈ 10 s).
   Run it after every edit. `scripts/test.sh all` — guards, every core and app test, both hidden e2e
-  scripts (what CI runs). `scripts/test.sh coverage` — line coverage with floors.
+  scripts (what CI runs), then `scripts/test.sh real` — the owner's private cases file against the
+  real index, redacted to case ids (`SKIP` without the file). `scripts/test.sh coverage` — coverage.
 - `scripts/ci-local.sh <job>` — one CI job exactly as `.github/workflows/ci.yml` runs it.
 - `swift build --package-path core` · `swift test --package-path core` (all core tests)
 - `swift test --package-path core --filter <TestClass>/<testName>` — prefer this while iterating.

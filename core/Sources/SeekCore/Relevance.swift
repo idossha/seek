@@ -233,12 +233,24 @@ public enum RelevanceEval {
 
     /// Runs every case. `base` answers cases without activations; `fresh` makes a new surface
     /// for each case with activations (nil: such cases are skipped with the reason).
+    ///
+    /// `redact` keeps a private cases file's contents out of the report (§12): queries are
+    /// dropped, failures name ranks and case ids but no query, path or title, and a category
+    /// that is not one of the built-in suite's is printed as `category-N` (it is free text the
+    /// owner wrote). The report then carries ids, categories, ranks and counts only.
     public static func run(_ suite: RelevanceSuite, mode: String, home: String, base: Surface,
-                           fresh: (() -> (surface: Surface, cleanup: () -> Void))?) -> RelevanceReport {
+                           fresh: (() -> (surface: Surface, cleanup: () -> Void))?, redact: Bool = false) -> RelevanceReport {
         var firstHits: [String: [String]] = [:]
         var results: [RelevanceResult] = []
+        let known = redact ? Set(((try? RelevanceSuite.builtIn())?.cases ?? []).map(\.category)) : []
+        var aliases: [String: String] = [:]
         for c in suite.cases {
-            var result = RelevanceResult(id: c.id, category: c.category, severity: c.severity, queries: c.allQueries,
+            var category = c.category
+            if redact && !known.contains(category) {
+                category = aliases[category] ?? "category-\(aliases.count + 1)"
+                aliases[c.category] = category
+            }
+            var result = RelevanceResult(id: c.id, category: category, severity: c.severity, queries: redact ? [] : c.allQueries,
                                          passed: false, failures: [], targetRanks: c.expect.hasTarget ? [] : nil)
             var surface = base
             var cleanup: () -> Void = {}
@@ -255,7 +267,7 @@ public enum RelevanceEval {
                     for _ in 0..<max(1, a.count ?? 1) { surface.record?(hit, a.query) }
                 }
             }
-            evaluate(c, home: home, surface.search, firstHits: &firstHits, into: &result)
+            evaluate(c, home: home, surface.search, firstHits: &firstHits, into: &result, redact: redact)
             cleanup()
             result.passed = result.failures.isEmpty
             results.append(result)
@@ -264,22 +276,26 @@ public enum RelevanceEval {
     }
 
     static func evaluate(_ c: RelevanceCase, home: String, _ search: Search, firstHits: inout [String: [String]],
-                         into result: inout RelevanceResult) {
+                         into result: inout RelevanceResult, redact: Bool = false) {
         let e = c.expect
         let scope = c.scope.map { expand($0, home) }
         let limit = c.limit ?? 50
         for (qi, q) in c.allQueries.enumerated() {
             let sq = SearchQuery(text: q, limit: limit, scope: scope)
+            // Redacted: the query is named by its position, and `shown` replaces a path or title.
+            let label = redact ? "query \(qi + 1)" : "\"\(q)\""
+            func shown(_ text: String, _ placeholder: String) -> String { redact ? placeholder : text }
+            func top(_ r: SearchResponse) -> String { redact ? "" : "; top: " + RelevanceEval.top(r) }
             guard let r = search(sq), let again = search(sq) else {
-                result.failures.append("\"\(q)\": search returned nil")
+                result.failures.append("\(label): search returned nil")
                 continue
             }
-            func fail(_ s: String) { result.failures.append("\"\(q)\": \(s)") }
+            func fail(_ s: String) { result.failures.append("\(label): \(s)") }
             if r.hits != again.hits { fail("not deterministic: two runs answered differently (§5.7)") }
             let paths = r.hits.map(\.path)
             if qi == 0 { firstHits[c.id] = paths }
             if let scope, let out = r.hits.first(where: { !$0.path.hasPrefix(scope == "/" ? "/" : scope + "/") }) {
-                fail("\(out.path) is not below the scope \(scope)")
+                fail("\(shown(out.path, "a hit")) is not below the scope\(shown(" " + scope, ""))")
             }
             var target: SearchHit?
             if e.hasTarget {
@@ -288,9 +304,9 @@ public enum RelevanceEval {
                 target = k.map { r.hits[$0] }
                 let within = e.within ?? 1
                 if let k {
-                    if k + 1 > within { fail("target at rank \(k + 1), want ≤ \(within); top: \(top(r))") }
+                    if k + 1 > within { fail("target at rank \(k + 1), want ≤ \(within)\(top(r))") }
                 } else {
-                    fail("target not in the \(r.hits.count) hits; top: \(top(r))")
+                    fail("target not in the \(r.hits.count) hits\(top(r))")
                 }
             }
             if let tier = e.tier {
@@ -298,23 +314,23 @@ public enum RelevanceEval {
                 if h?.tier != tier { fail("tier \(h?.tier?.rawValue ?? "none"), want \(tier.rawValue)") }
             }
             if e.noHits == true && (!r.hits.isEmpty || r.totalMatched != 0) {
-                fail("\(r.totalMatched) hits, want none; top: \(top(r))")
+                fail("\(r.totalMatched) hits, want none\(top(r))")
             }
             if let ref = e.sameTopAs, paths.first != firstHits[ref]?.first {
-                fail("first hit \(paths.first ?? "none"), want \(ref)'s \(firstHits[ref]?.first ?? "none")")
+                fail(redact ? "first hit differs from \(ref)'s" : "first hit \(paths.first ?? "none"), want \(ref)'s \(firstHits[ref]?.first ?? "none")")
             }
             if let ref = e.sameHitsAs, paths != firstHits[ref] { fail("hits differ from \(ref)'s") }
             if let words = e.everyHitContains {
                 let folded = words.map { Fold.fold($0) }
-                if r.hits.isEmpty { fail("no hits, want hits containing \(words)") }
+                if r.hits.isEmpty { fail("no hits, want hits containing \(shown("\(words)", "the expected words"))") }
                 for h in r.hits where !folded.allSatisfy({ contains(Fold.fold(h.path), $0) }) {
-                    fail("\(h.path) does not contain \(words)")
+                    fail("\(shown(h.path, "a hit")) does not contain \(shown("\(words)", "the expected words"))")
                     break
                 }
             }
             if e.wordStartsOnly == true {
                 for h in r.hits where !matchesAtWordStart(h) {
-                    fail("\(h.title) matched mid-word (§5.8)")
+                    fail("\(shown(h.title, "a hit")) matched mid-word (§5.8)")
                     break
                 }
             }
@@ -384,7 +400,8 @@ public enum RelevanceEval {
 
     /// Runs `suite` on the synthetic evaluation corpus with every state file in a temporary
     /// directory that is removed afterwards. Never reads or writes the user's state.
-    public static func runSynthetic(_ suite: RelevanceSuite, corpus: Corpus = SyntheticTree.evaluationCorpus()) -> RelevanceReport {
+    public static func runSynthetic(_ suite: RelevanceSuite, corpus: Corpus = SyntheticTree.evaluationCorpus(),
+                                    redact: Bool = false) -> RelevanceReport {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("seek-eval-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let base = syntheticEngine(corpus, stateDirectory: root.appendingPathComponent("base"))
@@ -394,6 +411,6 @@ public enum RelevanceEval {
             n += 1
             let e = syntheticEngine(corpus, stateDirectory: root.appendingPathComponent("case-\(n)"))
             return (syntheticSurface(corpus, engine: e), { e.stop() })
-        })
+        }, redact: redact)
     }
 }

@@ -77,6 +77,12 @@ frozen-interface guards with self-tests; CI (`.github/workflows/ci.yml`, §13), 
 through `scripts/ci-local.sh`. Not proved: the workflow on GitHub's runners (it has never run there);
 §10 #1 on the new corpus on an idle machine (`docs/BENCHMARKS.md`).
 
+**Real-search layer (2026-12-14).** `scripts/test.sh real`, the last step of `scripts/test.sh all`:
+the owner's private cases file against the real index in release, scratch `SEEK_HOME`, report
+redacted to case ids (`seek-cli eval --real`; `--show-paths` opts out). Proved by
+`EvalCommandTests` (redaction on a temp cases file, the SKIP path) and by the owner's run (20/20 gate
+cases). Not proved: anything in CI, which has no cases file.
+
 ## What is next
 
 ### Beta (owner's hands-on check)

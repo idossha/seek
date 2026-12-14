@@ -5,6 +5,9 @@
 // outside the repository (default file `~/.config/seek/eval-cases.json`, never tracked).
 // `--real` records nothing: cases that record activations are skipped with the reason. Its index
 // writes a snapshot under SEEK_HOME, so the owner runs it with SEEK_HOME at a scratch directory.
+// `--real` redacts its report to case ids, categories and ranks (an agent's transcript or a CI log
+// must not carry private paths or queries); `--show-paths` opts back in. `--redact` forces it
+// for any cases file, which is how the redaction is tested without a real index.
 
 import Foundation
 import SeekCore
@@ -15,6 +18,8 @@ func evalCommand(_ args: [String]) -> Int32 {
     var casesPath: String?
     var real = false
     var json = false
+    var redactFlag = false
+    var showPaths = false
     var i = 0
     while i < args.count {
         switch args[i] {
@@ -24,11 +29,14 @@ func evalCommand(_ args: [String]) -> Int32 {
             casesPath = args[i]
         case "--real": real = true
         case "--json": json = true
+        case "--redact": redactFlag = true
+        case "--show-paths": showPaths = true
         default: fail(usage)
         }
         i += 1
     }
     if real && casesPath == nil { casesPath = defaultPrivateCases }
+    let redact = redactFlag || (real && !showPaths)
     let suite: RelevanceSuite
     do {
         if let casesPath {
@@ -50,9 +58,9 @@ func evalCommand(_ args: [String]) -> Int32 {
         report = RelevanceEval.run(suite, mode: "real index, \(st.fileCount + st.directoryCount) entries + \(st.appCount) apps",
                                    home: NSHomeDirectory(),
                                    base: RelevanceEval.Surface(search: { engine.search($0, isCancelled: { false }) }, record: nil),
-                                   fresh: nil)
+                                   fresh: nil, redact: redact)
     } else {
-        report = RelevanceEval.runSynthetic(suite)
+        report = RelevanceEval.runSynthetic(suite, redact: redact)
     }
     if json {
         printJSON(report)

@@ -32,10 +32,12 @@ usage: seek-cli bench [--entries N] [--seed S] [--reps R] [--real] [--delta N] [
   Seeds frecency from Vicinae's usage file (default ~/.local/share/vicinae/metadata.json): its
   applications: entries, matched to installed apps by bundle id. Merges, never lowering a count;
   reads the Vicinae file only. Refuses while Seek is running.
-       seek-cli eval [--cases <file>] [--real] [--json]
+       seek-cli eval [--cases <file>] [--real] [--redact | --show-paths] [--json]
   The relevance evaluation (§12): every case's rank, per-category top-1 / top-3 / MRR; exits 1 when a
   gate case fails. Built-in cases on the synthetic corpus by default; --cases reads another file;
-  --real runs it against your index (default file ~/.config/seek/eval-cases.json), reading only.
+  --real runs it against your index (default file ~/.config/seek/eval-cases.json), reading only, and
+  redacts the report to case ids, categories and ranks; --show-paths prints queries and paths;
+  --redact redacts any run.
 """
 
 /// Query set for §10 #1: every length 1–20, hits, misses, multi-token,
