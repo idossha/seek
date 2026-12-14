@@ -727,7 +727,10 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   its own uninstall story, and an app row may stand for a system bundle); a system alert for the
   confirmation (it runs its own event loop, takes focus, and `--ctl` could not drive it — §8.18's
   reason for not using `NSMenu`).
-- **2026-12-14 — No wall-clock latency bar in a debug-build unit test.** `testG13ShortQueryLatencySmoke`
+
+## 2026-12-14 — no wall-clock latency bar in a debug-build unit test
+
+- `testG13ShortQueryLatencySmoke`
   asserted the §10 #1 p95 bar (25 ms) on the debug-build fixture; on a hosted CI runner the median of
   five one-character queries was 33.7 ms `[CI macos-15, first hosted run of the fast job on this
   tree]` and the job failed with nothing wrong in the code. The test now guards only against a
