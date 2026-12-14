@@ -1,0 +1,98 @@
+# CI for Seek (docs/ARCHITECTURE.md §13). Every job runs `scripts/ci-local.sh <job>`, so a job can be
+# run locally with the same command. No secrets, no signing, no release, no push.
+#
+# Runner: macos-15 (arm64; macOS 15, Xcode 16.0–16.4 and 26.0–26.3 installed, 16.4 default). Jobs
+# pin Xcode 26.3 through DEVELOPER_DIR, the toolchain the reference machine uses (Swift 6.2; the
+# packages need Swift tools 5.10 and macOS 14).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same branch or PR makes the older run worthless; cancel it.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
+jobs:
+  guards:
+    runs-on: macos-15
+    # Shell guards take seconds; the import-wall test needs one debug build (~2 min cold).
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: guards (privacy, doc paths, frozen interface, import wall) with self-tests
+        env:
+          CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A first push has no `before` commit (all zeros); compare with the parent instead.
+          case "$CI_BASE" in ""|0000000000000000000000000000000000000000) unset CI_BASE ;; esac
+          scripts/ci-local.sh guards
+
+  core-fast:
+    runs-on: macos-15
+    # Debug build (~2–3 min cold) plus about 10 s of unit, property and relevance tests.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/ci-local.sh core-fast
+
+  core-slow:
+    runs-on: macos-15
+    # Real temp-tree walks, FSEvents and the CLI as a process: about 45 s locally, slower on a
+    # shared runner; FSEvents waits are bounded in the tests themselves.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/ci-local.sh core-slow
+
+  app-offscreen:
+    runs-on: macos-15
+    # App build, offscreen render tests (~6 s), a debug bundle and two hidden end-to-end scripts
+    # whose own waits are bounded (ready within 120 s).
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/ci-local.sh app-offscreen
+
+  relevance:
+    runs-on: macos-15
+    # One release build (~3–4 min cold) and `seek-cli eval`, a few seconds.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/ci-local.sh relevance
+        env:
+          CI_ARTIFACTS: ${{ runner.temp }}/ci-artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relevance-metrics
+          path: ${{ runner.temp }}/ci-artifacts/relevance.*
+          if-no-files-found: error
+
+  bench:
+    runs-on: macos-15
+    # Report only: shared hardware cannot judge §10's bars. Release build plus a 300 k-entry run.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/ci-local.sh bench
+        env:
+          CI_ARTIFACTS: ${{ runner.temp }}/ci-artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-report
+          path: ${{ runner.temp }}/ci-artifacts/bench.txt
+          if-no-files-found: warn

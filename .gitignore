@@ -1,0 +1,10 @@
+.build/
+dist/
+.DS_Store
+.lavish/
+*.xcodeproj
+
+# The local privacy denylist: real terms, never tracked (scripts/check-privacy.sh).
+.privacy-denylist
+# Raw profiles the CLI writes when a coverage run launches it as a subprocess.
+*.profraw
