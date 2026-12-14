@@ -21,10 +21,14 @@ usage: seek-cli bench [--entries N] [--seed S] [--reps R] [--real] [--delta N] [
        seek-cli index [--rebuild] [--root <dir>]... [--json]
   Builds (or, from a valid snapshot, refreshes via FSEvents history) the snapshot; prints counts,
   unreadable directories, wall time and peak resident memory (§6, §10 #3).
-       seek-cli query <text> [--limit N] [--scope <dir>] [--root <dir>]... [--json] [--timing]
+       seek-cli query <text> [--limit N] [--scope <dir>] [--root <dir>]... [--sample N] [--json] [--timing]
   One search through the Engine: files from the snapshot (walks first when there is none), apps, and
   frecency. --scope searches inside a directory; with empty text ("") it lists the directory (§5.9). --json prints the encoded SearchResponse. --timing prints process start to answer and
-  resident memory (§10 #2, #7); with --json it goes to stderr.
+  resident memory (§10 #2, #7); with --json it goes to stderr. --sample N answers from the N-entry
+  synthetic sample instead (what `seek-cli sample` prints): no snapshot, no real apps, no state.
+       seek-cli sample [--entries N]
+  Prints the synthetic sample index as JSON (default 3,000 generated entries plus the named entries
+  of the relevance cases, every name invented) — the website's demo index (§9).
        seek-cli doctor
   Effective scope, unreadable directories, snapshot age and validity, config and frecency problems,
   app count, FSEvents. Reads only.
@@ -292,5 +296,6 @@ case "query": exit(query(Array(argv.dropFirst())))
 case "doctor": exit(doctor(Array(argv.dropFirst())))
 case "import": exit(importCommand(Array(argv.dropFirst())))
 case "eval": exit(evalCommand(Array(argv.dropFirst())))
+case "sample": exit(sampleCommand(Array(argv.dropFirst())))
 default: fail(usage)
 }

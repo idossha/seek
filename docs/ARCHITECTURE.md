@@ -675,6 +675,14 @@ Rules:
 * `seek-cli doctor` — effective scope, configured roots that are missing, unreadable roots, snapshot
   age and validity, config and frecency problems, app count, and whether an FSEvents stream starts on
   the roots and the snapshot's history is resumable. Reads only.
+* `seek-cli sample [--entries N]` and `seek-cli query <text> --sample N` (2026-12-14, additive) —
+  the website's demo index. `sample` prints `SyntheticTree.evaluationCorpus(entries: N, seed: 12)`
+  (default N 3,000, plus the named entries of §12; every name invented) as JSON, one item per line;
+  `query --sample N` answers over the same entries through the `Engine` exactly as the relevance
+  runner does (apps as the app segment, fixed clock, temporary state; a scoped query through the
+  file generation), reading and writing no snapshot, config, frecency or real app. Absent the
+  flag, `query` is unchanged. Pinned by `SampleCommandTests`; the website's matcher is checked
+  against `query --sample` answers (`website/`, §13).
 * `seek-cli import vicinae [--file <metadata.json>] [--dry-run]` — seeds frecency (§7.2) from the
   previous launcher's usage file (default `~/.local/share/vicinae/metadata.json`): only its
   `applications:<bundle-id>` entries, mapped through the app catalog (§7.1) by bundle identifier,

@@ -738,3 +738,17 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   puts it: a release-build percentile on the reference machine, printed by `seek-cli bench`, which
   CI runs report-only (§13). Alternatives rejected: a larger debug-build bar (still a number about
   the runner, not about Seek); skipping the test on CI (a hang would then pass).
+
+## 2026-12-14 — a sample index for the website, exported by `seek-cli`
+
+- 2026-12-14 — **`seek-cli sample` and `query --sample N`, additive (§9)** — the website's demo panel
+  searches a small synthetic index in the browser, and the owner asked that it be exported through
+  `seek-cli` (so its names are the repository's invented vocabulary, never typed by hand) and that the
+  browser matcher be checked against the real engine on the same entries. `sample` prints the
+  relevance runner's corpus (`evaluationCorpus`, seed 12) cut to N generated entries;
+  `query --sample` answers through `RelevanceEval.syntheticEngine`, the engine the gate cases run
+  on. Alternatives rejected: `bench --save-snapshot` plus a plain `query` (that path loads the real
+  app catalog from `/Applications`, so the owner's installed apps would enter the fixture, and the
+  bench corpus lacks the named entries the demo's example queries need); a Swift test that writes
+  the fixture (the website would then depend on running the core's test suite to regenerate data).
+  Pinned by `SampleCommandTests`.

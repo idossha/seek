@@ -125,6 +125,7 @@ func query(_ args: [String]) -> Int32 {
     var timing = false
     var roots: [String] = []
     var scope: String?
+    var sample: Int?
     var words: [String] = []
     var i = 0
     while i < args.count {
@@ -143,11 +144,26 @@ func query(_ args: [String]) -> Int32 {
             i += 1
             guard i < args.count else { fail(usage) }
             scope = args[i]
+        case "--sample":
+            i += 1
+            guard i < args.count, let n = Int(args[i]), n > 0 else { fail(usage) }
+            sample = n
         default: words.append(args[i])
         }
         i += 1
     }
     guard !words.isEmpty || scope != nil else { fail(usage) }
+    if let sample {
+        // The website's demo index (Sample.swift): no snapshot, no walk, no real apps or state.
+        guard let r = sampleSearch(SearchQuery(text: words.joined(separator: " "), limit: limit, scope: scope), entries: sample) else {
+            fail("search cancelled", code: 1)
+        }
+        if json { printJSON(r) } else {
+            for (k, h) in r.hits.enumerated() { print("\(k + 1)\t\(h.kind.rawValue)\t\(h.path)") }
+            print("matched \(r.totalMatched) in the \(sample)-entry sample")
+        }
+        return 0
+    }
     let engine = Engine(config: configFrom(roots), paths: .current())
     engine.start(watch: false)
     engine.waitForIndex(timeout: 900)
