@@ -97,7 +97,7 @@ The file is the definition; this section is its meaning.
   subsequence, as `String(decoding:)` does (`testTitleMatchesFollowStringDecodingForInvalidUTF8`).
   `score` is higher-is-better and comparable only within one response. `tier` (`HitTier`: `strict`,
   `typo`, `partial`) is the §5 tier that produced the hit — `typo` when a token matched only at edit
-  distance 1 (§5.3), `partial` when tokens were dropped (§5.4); empty-query and folder-listing rows are
+  distance 1 (§5.3), `partial` when tokens were dropped (§5.4, §5.10); empty-query and folder-listing rows are
   `strict`; absent means unknown (an older producer). `modified` is the index's stored modification
   time of a file or directory, to the second, read from the record (no `stat` per hit); absent for
   apps and from older producers.
@@ -148,9 +148,15 @@ Rules:
    When the strict pass finds no hit at all, every token of four or more characters may use the typo
    tier, so a misspelling is tried before any token is dropped (§5.4). Within the tier a transposition
    outranks an insertion or deletion, which outranks a substitution (`tarvin` → Tavrin before Garvin).
+   Between typo hits of equal text score — one author's papers under a one-token misspelling, where
+   the query carries no information to choose — the order is the user's: the frecency bonus (§5.6) is
+   part of the rank in this tier as in every other, then a learned candidate (§5.6, reached through the
+   correction) is first, then §5.7. Depth is already in the text score (§5.2), so "fewer path
+   components" is not a separate tie-break (2026-12-14).
 4. **Tokens that match nothing are dropped before the query fails.** If the full token set yields no
    hits, the query is retried without the tokens that have no match anywhere (`halberg et al 2026` →
-   `halberg 2026`); those hits rank as a lower tier. Returning nothing while a subset of the words names
+   `halberg 2026`); those hits rank as a lower tier. An entry that misses only tokens of one or two
+   characters joins this tier even when the full query has hits (§5.10). Returning nothing while a subset of the words names
    exactly one file is the failure this product exists to remove. "Match nothing" is judged per
    entry, not per corpus: the tier holds entries that match some but not all tokens, ranked first by
    how many query characters their matched tokens hold, then by text score — so `et` and `al`, which
@@ -169,9 +175,10 @@ Rules:
    A query the user previously resolved to an item (`sa` → Safari) ranks that item first for that
    exact query prefix. Precisely:
    * *Weight* `w = count × 0.5^(age / 14 days)` (a future `lastUsed` counts as age 0). *Bonus*
-     `min(40, 15 × log2(1 + w))` points, added to a hit's text score inside its tier: 15 for one fresh
-     activation, ≈ 8.8 after one half-life, the 40-point ceiling at about six fresh ones. It never
-     moves a hit across a tier (§5.3, §5.4) and is applied only to hits.
+     `min(40, 15 × log2(1 + w))` points, added to a hit's text score inside its tier — the typo and
+     dropped tiers included: 15 for one fresh activation, ≈ 8.8 after one half-life, the 40-point
+     ceiling at about six fresh ones. The bonus never moves a hit across a tier (§5.3, §5.4) and is
+     applied only to hits; only the learned candidate (below) crosses tiers.
    * *Scored directly.* The frecent paths (at most 2,000; the least weighty is evicted) are one more
      segment of every search, scored in full and not cut by the limit, so a file opened once is found
      even when it is outside the textual top-N of a million entries (`testFrecentFileFoundOutsideTheTextualTopN`).
@@ -179,10 +186,20 @@ Rules:
    * *Query-prefix learning.* Each activation records its query normalised (folded tokens joined by
      one space). For a query `q`, the *learned candidate* is the item with a recorded query of which
      normalised `q` is a prefix that maximises `Σ count(recorded query) × 0.5^(age / 14 days)`; ties go
-     to the later `lastUsed`, then the smaller path. If it is a hit it moves to the top of its tier —
-     rank 1 whenever it is in the best tier present. So after `sa` → Safari, both `sa` and `s` rank
-     Safari first, until another item becomes the best learned candidate for `s`
-     (`testLearnedQueryPrefixRanksFirst`). `saf` is not a prefix of `sa` and is ranked by text + bonus.
+     to the later `lastUsed`, then the smaller path. If it matches the query in any tier it is rank 1,
+     whatever tier it matched in (it keeps that tier's `SearchHit.tier`); it is scored on its own
+     when the passes did not reach its tier — a dropped-token match (§5.4) beside strict hits — so a
+     file the user opened under a query can always be surfaced by that query again
+     (`testLearnedCandidateInTheDroppedTierRanksFirst`; changed 2026-12-14 from "top of its own tier",
+     under which a dropped-tier file could never be learned). A learned candidate that matches no token
+     is not shown. So after `sa` → Safari, both `sa` and `s` rank Safari first, until another item
+     becomes the best learned candidate for `s` (`testLearnedQueryPrefixRanksFirst`). `saf` is not a
+     prefix of `sa` and is ranked by text + bonus.
+   * *Through a correction.* When the typed query has no learned candidate and the response has typo
+     hits, a typo hit is the learned candidate when it is the learned candidate of the query as that
+     hit corrected it — each typo token replaced by the folded name word, or word prefix, it matched
+     (`Corpus.correctedQuery`). So a paper opened under `tavrin` is rank 1 for `tarvin`, above a more
+     often opened paper by the same author (relevance case `K-3`).
    * *Empty query.* The most frecent items that still exist, apps first, each group by descending
      weight; nothing when there is no history.
 7. **Modification time breaks remaining ties** — newer first, then shorter path, then byte order — so
@@ -220,6 +237,30 @@ Rules:
      below it, apps below it) or with zero hits.
    * The responses carry no marker telling a disk-listed folder from an indexed one: the rows mean the
      same thing either way.
+10. **A token of one or two characters is weak evidence: missing it never hides an otherwise
+    complete match** (2026-12-14). An entry that matches every token of three or more characters (and
+    the query has one) but misses a token of one or two characters is a dropped-tier hit (`partial`,
+    §5.4) even when the strict or typo pass found hits; it ranks after them, and first within the
+    dropped tier, where among such entries the short tokens count for nothing (`al` opening "Albedo"
+    is no evidence for `et al`). Matched, a short token scores as before, so `v2 report` puts the
+    files with `v2` first, then the reports without it. A query of short tokens only, and a sole
+    short token, are unchanged (§5.8). Length decides, not a word list: a stop-word list is per
+    language and wrong for `go`, `ui`, `v2`. Mechanism: the strict pass tests the longer tokens first,
+    so "only short tokens missed" costs no second scan (`testMissingOnlyShortTokensIsAPartialHitAfterTheFullMatches`,
+    `testShortTokensCountForNothingAmongPartialHits`; cases `K-1`, `SH-*`). Excluded: letting a missed
+    short token cost nothing in the strict tier — a sentence-long note that holds `et al` literally
+    then still wins on the matched words' scores, and a scale-down of short tokens that would let the
+    paper win (measured to rank 3 at best on the private twin) loses `go notes` (SH-5).
+11. **Specificity: among names matching two or more tokens, the name that is mostly the query
+    ranks higher** (2026-12-14). When two or more tokens match in the name, the score gains
+    `40 × matched tokens ÷ name words` points (at most 40), where name words are the §3 word starts
+    that are not separators, without a file's extension (the bytes after its last dot, 1–8 of them).
+    So `<author> <year>` finds `<Author>_<year>_<two words>.pdf` (half its name) above a shallower
+    folder or a note whose 10–15-word name also holds both words (case `SP-1`). With one token the term
+    is off: a single word's share of a name measures mostly the name's length, and §5.2 (G12) rules
+    that a short deeper name containing the word loses to the shallower paper
+    (`testSpecificityRewardsANameThatIsMostlyTheQuery`). The 0–6-point character coverage of §5.2
+    stays as it was.
 
 ---
 
@@ -724,15 +765,21 @@ fixture's. `~` is the fixture's home.
 | X5 | `fx`, `sa`, `s` | every hit matches at word starts of its name (§5.8) |
 | X6 | `quillnotes` | the app first, then the directory, then the file of the same name (§5.5) |
 | X7 | `salinity` | rank 1's name contains the word whole |
-| X8 | `halberg 2026` | strict hits only, each containing both words: the dropped tier opens only when the full query finds nothing |
+| X8 | `halberg 2026` | strict hits only, each containing both words: the dropped tier opens only when the full query finds nothing (or, §5.10, for an entry that misses only a one- or two-character token) |
+| K-1 | `brask et al 2025` | `Brask_2025_Glacier-Melt-Feedback.pdf` is in the top 3, tier `partial`, beside the strict hits of a note holding all four words (§5.10; added 2026-12-14) |
+| SP-1 | `velkner 2023` | rank 1 is `Velkner_2023_Shelf-Collapse.pdf`, above a shallower folder and notes whose long names hold both words (§5.11; added 2026-12-14) |
+| SH-3 | `v2 report` | `field_report_v2.pdf` is in the top 2 and strict: a matched short token still counts (§5.10; added 2026-12-14) |
+| K-3 | `tarvin`, after the G1 file was opened under `tavrin` and another Tavrin paper three times under other words | rank 1 is the G1 file (§5.6, learned through the correction; added 2026-12-14) |
 
 Further gate cases cover each category the table does not: insertion and deletion typos, a word that
 matches nothing, camel-case initials, an app over a file starting with its name, a directory by two
 words, a long prose name against a short one (§5.2), the scope (§5.9: unchanged ranking, the tiers
 inside it, nothing from outside), frecency (§5.6: a learned prefix, an opened file over its near-tie,
-never a non-match) and a second no-match. The `tracked` cases are the weaknesses in
-`docs/DECISIONS.md`: a long note that contains every query word beats the dropped-tier paper; a shallow
-folder named by two words beats the deeper paper; the typo tier cannot tell one author's papers apart.
+never a non-match) and a second no-match, short tokens (§5.10: the paper beside a note that holds
+`et al`, and `v2`, `ui`, `go`, `sa` where the short token is the point), specificity (§5.11), and
+learning through a typo's correction (§5.6). The one `tracked` case is the weakness left in
+`docs/DECISIONS.md`: cold, a shallow folder named by the same two words as a third of its name beats
+the paper whose name they are two fifths of (`K-2-cold`); one activation fixes it (`K-2`).
 `seek-cli eval --real` runs a private cases file against the real index; it is never in the repository.
 
 **Named tests that must exist:**
@@ -752,7 +799,7 @@ folder named by two words beats the deeper paper; the typo tier cannot tell one 
 | `testFullDiskAccessGrantRebuildsOnce` | §8.9: a grant seen at summon triggers exactly one `rebuildIndex()` |
 | `testStaleSocketDoesNotBlockLaunch` | §8.12: a socket file with no listener is not a running instance; the new instance binds |
 | `testAbsentSnapshotIsNotAProblem` | §8.9: a first launch reports no problem |
-| `PropertyTests` | §3, §4, §5: seeded properties — token-order invariance, fold idempotence and equivalence, `titleMatches` ascending and in bounds, determinism across insertion order, scoped strict hits = unscoped ones below the folder, tiers never interleave, frecency never lifts a non-match; the seed is printed and `SEEK_PROPERTY_SEED` re-runs one |
+| `PropertyTests` | §3, §4, §5: seeded properties — token-order invariance, fold idempotence and equivalence, `titleMatches` ascending and in bounds, determinism across insertion order, scoped strict hits = unscoped ones below the folder, tiers never interleave in a generation's answer (strict, typo, partial), frecency never lifts a non-match (the one addition is the query's learned candidate, which matches some token, §5.6); the seed is printed and `SEEK_PROPERTY_SEED` re-runs one |
 | `RobustnessTests` (core) / `StateFileRobustnessTests` (app) | §6.5, §7.2, §7.3, §8.14, §8.17: seeded truncated, flipped and spliced snapshots; hostile queries; mutated config, frecency, history and state files — no crash, bounded time, problems reported, files left as they were |
 | `testIncrementalEqualsFreshWalk` | §6.4, §6.6: after random creates, deletes, renames, subtree moves, case-only renames and mtime changes (events simulated, coalesced, shuffled, duplicated) every query answers exactly as a fresh walk of the same tree |
 | `testRealEventsEqualFreshWalk` | §6.6: the same property through the real FSEvents stream |
@@ -763,9 +810,10 @@ folder named by two words beats the deeper paper; the typo tier cannot tell one 
 | `testCatalogRescansOnFSEvents` | §7.1: an app added or removed after start is reflected through FSEvents |
 | `testAppsAnswerBeforeTheWalk` | §6.8: apps answer from an engine whose store has not walked |
 | `testLearnedQueryPrefixRanksFirst` | §5.6: `sa` → Safari ranks Safari first for `sa` and `s`; the best learned candidate wins; survives restart |
+| `testLearnedCandidateInTheDroppedTierRanksFirst` | §5.6: a file learned under a query it matches only with a dropped token, beside strict hits, is rank 1 and keeps tier `partial` |
 | `testFrecentFileFoundOutsideTheTextualTopN` | §5.6: a file opened once, outside the textual top 50 of 5,000 hits, is rank 1 |
 | `RelevanceTests` | §12: every gate case of the built-in suite through the `Engine`; the suite covers G1–G15, X1–X8 and every category; every named path exists in the corpus; the runner's failure kinds and the suite validator driven red |
-| `testScopelessResponsesAreUnchanged` | §4, §14: for 24 golden queries, the Engine's response without a scope (new fields stripped) is byte-identical to commit `6bfc784`'s code on today's corpus (digests regenerated by `scripts/regen-scope-digests.sh`) |
+| `testScopelessResponsesAreUnchanged` | §4, §12, §14: for 24 golden queries, the Engine's response without a scope (`tier`, `modified` stripped) is byte-identical to the last commit that changed ranking on purpose (first proved against `6bfc784`, before the fields existed; since 2026-12-14 regenerated with each ranking decision by `scripts/regen-scope-digests.sh <commit>`) |
 | `testScopedSearchIsStrictlyBelowTheFolder` | §5.9: only entries below the scope, the folder itself excluded, apps by bundle path; trailing slash, letter case, `..` and `~` resolve to the same scope |
 | `testScopeKeepsTheTiers` | §5.9, §5.3, §5.4: typo and dropped-token hits inside a scope, nothing from outside it |
 | `testFoldedTwinFoldersAreToldApart` | §5.9: `Cafe` and `Café` fold alike and are separate scopes; a decomposed spelling resolves to the stored one |

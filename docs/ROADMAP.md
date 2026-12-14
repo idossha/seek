@@ -77,6 +77,14 @@ frozen-interface guards with self-tests; CI (`.github/workflows/ci.yml`, §13), 
 through `scripts/ci-local.sh`. Not proved: the workflow on GitHub's runners (it has never run there);
 §10 #1 on the new corpus on an idle machine (`docs/BENCHMARKS.md`).
 
+**Ranking: short tokens, specificity, learning across tiers (2026-12-14).** A missed one- or
+two-character token no longer hides an otherwise complete match (§5.10); among names matching two or
+more tokens the one that is mostly the query ranks higher (§5.11); the learned candidate is rank 1 in
+whatever tier it matches, and a typo's correction reaches what was learned under the right spelling
+(§5.6). `K-1` and the restated `K-2`, `K-3` are gate cases; the private `R6` reaches its target
+(rank 10 → 3). Proved by `RelevanceTests` (58/58 gate), the new `MatcherTests` and
+`testLearnedCandidateInTheDroppedTierRanksFirst`, and `scripts/test.sh real`.
+
 **Real-search layer (2026-12-14).** `scripts/test.sh real`, the last step of `scripts/test.sh all`:
 the owner's private cases file against the real index in release, scratch `SEEK_HOME`, report
 redacted to case ids (`seek-cli eval --real`; `--show-paths` opts out). Proved by
@@ -90,9 +98,12 @@ cases). Not proved: anything in CI, which has no cases file.
 - **The checklist in `docs/TESTING.md`** (items 1–17) — the hotkey firing, live summon time, focus,
   open / reveal / copy, multi-display and full-screen Spaces have never been exercised on a visible
   screen. Done when the owner has run it and the misses are listed here.
-- **Open ranking cases** — the tracked relevance cases `K-1`, `K-2` (long session-log names and a
-  shallow folder outrank an author's paper) and `K-3` (the typo tier cannot separate papers by the
-  same author). Done when they pass, or beta use shows frecency and an `exclude` entry are enough.
+- **Open ranking case** — `K-2-cold`: cold, a shallow folder whose name holds the same two words as
+  a third of it outranks the paper whose name they are two fifths of (§5.11 cannot separate them; one
+  activation does, `K-2`). Done when a signal that tells them apart without a word list passes it
+  with every gate case holding, or beta use shows one activation is enough. The private `R7` reaches
+  rank 111 cold (108 sentence-like names hold all four words) and rank 1 after one activation on its
+  synthetic twin (`SH-2`); same criterion.
 - **Online-only cloud folders report as unreadable** (the provider returns EDEADLK on listing).
   Done when it is known whether they list once downloaded.
 

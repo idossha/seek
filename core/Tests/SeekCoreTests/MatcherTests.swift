@@ -112,6 +112,61 @@ final class MatcherTests: XCTestCase {
         XCTAssertEqual(paths(c, "qqqq zzzz"), [])
     }
 
+    // MARK: §5.10 short tokens, §5.11 specificity, §5.6 the corrected query
+
+    /// §5.10: missing only a token of one or two characters keeps an entry in the list (as a
+    /// partial hit, after every full match); a matched short token still scores, so the file that
+    /// has it comes first; a query of short tokens only, or a sole short token, is unchanged.
+    func testMissingOnlyShortTokensIsAPartialHitAfterTheFullMatches() throws {
+        let c = files(["/n/2023 velk et al notes on the shelf paper.md", "/lib/Velk_2023_Shelf-Collapse.pdf", "/lib/Velk_2019.pdf"])
+        let r = try XCTUnwrap(c.match("velk et al 2023", limit: 10))
+        XCTAssertEqual(r.hits.map { c.path(Int($0.entry)) }, ["/n/2023 velk et al notes on the shelf paper.md", "/lib/Velk_2023_Shelf-Collapse.pdf"])
+        XCTAssertEqual(r.hits.map(\.tier), [.strict, .dropped])
+        XCTAssertEqual(r.totalMatched, 2)
+        XCTAssertEqual(c.search(SearchQuery(text: "velk et al 2023"))?.hits.map(\.tier), [.strict, .partial])
+
+        let v = files(["/d/field_report.pdf", "/d/field_report_v2.pdf"])
+        XCTAssertEqual(paths(v, "v2 report"), ["/d/field_report_v2.pdf", "/d/field_report.pdf"], "the one with v2 first")
+        XCTAssertEqual(paths(v, "v2"), ["/d/field_report_v2.pdf"], "a sole short token is §5.8 as before")
+        XCTAssertEqual(paths(files(["/d/ui-go.md", "/d/ui-kit", "/d/go-notes.md"]), "ui go"), ["/d/ui-go.md"],
+                       "only short tokens: nothing is optional")
+    }
+
+    /// §5.10: among entries that miss a short token, the short tokens count for nothing — `al`
+    /// opening "Albedo" does not lift a name above the one that starts with the author.
+    func testShortTokensCountForNothingAmongPartialHits() throws {
+        let c = files(["/x/Albedo_Notes_halberg_2026.pdf", "/x/Halberg_2026_Fields.pdf", "/x/Etienne_2026.pdf"])
+        XCTAssertEqual(paths(c, "halberg et al 2026"),
+                       ["/x/Halberg_2026_Fields.pdf", "/x/Albedo_Notes_halberg_2026.pdf", "/x/Etienne_2026.pdf"])
+    }
+
+    /// §5.11: when two or more tokens match in the name, the name that is mostly those words wins
+    /// over shallower or directory names that merely contain them; with one token the term is off,
+    /// so a deeper short name still loses to a shallower long one (§5.2, G12).
+    func testSpecificityRewardsANameThatIsMostlyTheQuery() {
+        let c = corpus([
+            ("/h/r/lib/Glaciology/Velk_2023_Shelf-Collapse.pdf", .file, 0, nil),
+            ("/h/d/2023 Velk visit - lab tour, talks and the dinner plans", .directory, 0, nil),
+            ("/h/d/n/2023-05-02 follow-up questions for velk on the melt model.md", .file, 0, nil),
+        ])
+        XCTAssertEqual(paths(c, "velk 2023").first, "/h/r/lib/Glaciology/Velk_2023_Shelf-Collapse.pdf")
+        let one = files(["/h/r/Ruz_2025_Low-Cost-Printed-Autosampler.pdf", "/h/r/notes/ruz_review.md"])
+        XCTAssertEqual(paths(one, "ruz").first, "/h/r/Ruz_2025_Low-Cost-Printed-Autosampler.pdf")
+        // The extension is not a word: `velk shelf.pdf` is the two query words entirely, as is the folder.
+        let ext = corpus([("/a/b/velk shelf.pdf", .file, 0, nil), ("/a/velk shelf x y", .directory, 0, nil)])
+        XCTAssertEqual(paths(ext, "velk shelf").first, "/a/b/velk shelf.pdf")
+    }
+
+    /// §5.6: the query as an entry spelled it — the typo token replaced by the word it matched.
+    func testCorrectedQueryNamesTheWordTheTypoMatched() throws {
+        let c = files(["/a/Tavrin_2018_Maps.pdf", "/a/Garvin_2011.pdf"])
+        // With no strict hit every long token may use the typo tier (§5.3): Garvin_2011 corrects both.
+        let r = try XCTUnwrap(c.match("tarvin 2018", limit: 10))
+        XCTAssertEqual(r.hits.map { c.correctedQuery(r.query, entry: Int($0.entry)) }, ["tavrin 2018", "garvin 2011"])
+        let g = try XCTUnwrap(c.match("tarvin", limit: 10))
+        XCTAssertEqual(g.hits.map { c.correctedQuery(g.query, entry: Int($0.entry)) }, ["tavrin", "garvin"])
+    }
+
     // MARK: §5.5, §5.7 tie-breaks and total order
 
     func testTieBreaksAreTotal() {

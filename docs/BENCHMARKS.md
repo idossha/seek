@@ -172,6 +172,38 @@ On a private index (`SEEK_HOME=<scratch>`, 611,764 entries): `query --scope <pap
 answered in 0.93 ms (15 children), one author query in that scope in 0.95 ms, a `.git` folder listed
 from disk in 1.29 ms, `~/Library` (101 children, from disk) in 11.13 ms.
 
+### After §5.10, §5.11 and learning across tiers (2026-12-14)
+
+Same three commands, release build, `[M2Max]`, again **under heavy load** (load average 10.3–17.7
+throughout; another workload held most cores). Each command ran on this tree and on the previous
+commit's binary (`91b0eb1`, built before the change) back to back, alternating which went first,
+three rounds each. The `all` rows, p50 / p95 / max ms:
+
+| Command | Round | This tree | Previous commit | Load (1 min, this tree / previous) |
+|---|---|---|---|---|
+| `bench --entries 1200000` | 1 | 7.14 / 15.84 / 30.77 | 5.77 / 12.24 / 21.69 | 14.93 / 16.37 |
+| | 2 | 6.14 / 13.23 / 24.35 | 5.65 / 12.69 / 32.10 | 16.55 / 16.35 |
+| | 3 | 6.26 / 12.67 / 27.34 | 6.74 / 16.07 / 86.20 | 16.18 / 15.25 |
+| | mean | 6.51 / 13.91 | 6.05 / 13.67 | |
+| `--delta 20000` | 1 | 6.83 / 15.52 / 29.68 | 7.49 / 17.46 / 35.81 | 10.59 / 10.96 |
+| | 2 | 7.99 / 16.90 / 35.29 | 6.26 / 13.18 / 24.26 | 10.30 / 12.10 |
+| | 3 | 6.71 / 14.27 / 30.39 | 6.79 / 17.79 / 31.31 | 13.73 / 14.19 |
+| | mean | 7.18 / 15.56 | 6.85 / 16.14 | |
+| `--engine` | 1 | 6.26 / 13.65 / 24.70 | 7.16 / 15.48 / 28.14 | 15.17 / 16.49 |
+| | 2 | 6.77 / 13.61 / 31.93 | 6.51 / 13.05 / 24.77 | 17.69 / 16.03 |
+| | 3 | 6.57 / 16.13 / 30.52 | 6.11 / 12.49 / 22.38 | 15.38 / 14.47 |
+| | mean | 6.53 / 14.46 | 6.59 / 13.67 | |
+
+Mean change, this tree against the previous commit: plain +7.6 % p50, +1.8 % p95; delta +4.8 %,
+−3.6 %; engine −0.9 %, +5.8 % — inside the 10 % line, and smaller than one binary's own run-to-run
+spread under this load (the previous commit's plain p95 ranges 12.24–16.07). A first version of
+the change measured worse (delta p50 +19 %, p95 +11 %, over three rounds at load 13–15, the
+bucket-3 p50 consistently 1–2 ms higher): the strict pass walked the tokens twice for every query.
+It now takes one pass when the query has no token of one or two characters, as before; the table
+above is that version. §10 #1 was missed again in the 3-character bucket on both trees (p50
+7.45–11.63 ms against the 8 ms bar), as in the section above — reported, not relaxed; the idle
+re-run is still owed.
+
 ## §10 #3 — full walk of the default scope
 
 Command: `SEEK_HOME=<scratch>/seek-m2 core/.build/release/seek-cli index --rebuild`

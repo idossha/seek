@@ -143,6 +143,22 @@ extension SyntheticTree {
             f(home + "/Documents/Quillnotes"),
             // G13: a one-letter file name.
             f(home + "/Desktop/s"),
+            // SP-*, SH-1/2, LE-1 (§5.4, §5.6, §5.10): the R6/R7 shape — a paper named by the author,
+            // the year and two more words, against a shallow folder and notes whose 10–13-word names
+            // hold both words (one of them literally `velkner et al 2023`).
+            f(library + "/Glaciology/Velkner_2023_Shelf-Collapse.pdf"),
+            d(home + "/Documents/2023 Velkner visit - lab tour, talks and the dinner plans"),
+            f(home + "/Documents/Notes/2023-05-02 follow-up questions for velkner on the melt model.md"),
+            f(home + "/Documents/Notes/reading group - velkner shelf paper discussion 2023 spring.md"),
+            f(home + "/Documents/Notes/2023 field season notes with comments from velkner and others.md"),
+            f(home + "/Documents/Notes/2023-06-01 velkner et al 2023 draft comments and reading list.md"),
+            // SH-3…5: queries whose two-character token is the point (`v2`, `ui`, `go`), each with a
+            // near-twin that lacks it.
+            f(home + "/Documents/Reports/field_report_v2.pdf"),
+            f(home + "/Documents/Reports/field_report.pdf"),
+            f(home + "/Documents/Reports/summary_report_v2.docx"),
+            d(dev + "/ui-kit"),
+            f(home + "/Documents/go-notes.md"),
         ]
     }()
 

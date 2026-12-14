@@ -635,3 +635,69 @@ Measurement provenance: `[M2Max]` = Apple M2 Max (8P+4E), 32 GB, macOS 15.7.3, A
   `e2e-real.sh` (it launches the app and measures summons — a different, slower question); copying
   the owner's config into the scratch home (the run would read user state; it uses the default
   scope, as `seek-cli eval --real` under a scratch `SEEK_HOME` always has).
+
+## 2026-12-14 — ranking: short tokens, specificity, learning across tiers
+
+Numbers in this section: `seek-cli eval` (release, synthetic corpus, 60,068 entries) and
+`scripts/test.sh real` / `seek-cli eval --real` (the owner's private file, 22 cases, ids only),
+`[M2Max]`, 2026-12-14. The cases were written first and run on the previous code: `SP-1` rank 5,
+`SH-1` and `SH-2` not in the hits, the learned dropped-tier file not in the hits, `K-3` (restated)
+rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
+
+- 2026-12-14 — **A missed token of one or two characters never hides an otherwise complete match
+  (§5.10, new)** — `<author> et al <year>`: sentence-like notes contain all four words, fill the
+  strict tier, and the paper (no `et`, no `al`) sat in a dropped tier that never opened, so no amount
+  of opening it with that query could surface it. Now an entry matching every token of three or more
+  characters is a dropped-tier hit beside strict and typo hits, first in that tier, and among such
+  entries the short tokens count for nothing. `K-1` passes (not in the hits → rank 3) and is a gate
+  case; synthetic twin `SH-1` (not in the hits → 3), private `R7` not in 1,000 hits → rank 111 cold
+  (108 entries hold all four words), rank 1 after one activation on the twin (`SH-2`). Counter-cases
+  written first and holding before and after: `v2 report` (both `v2` files first, strict), `ui kit`,
+  `go notes`, `sa`. Alternatives rejected, measured on the twin and the private file: a stop-word list
+  (per language; wrong for `go`, `ui`, `v2`); keeping such entries in the strict tier with short
+  tokens scored at 50 / 25 / 10 / 0 % — `R7` reached rank 7 / 6 / 6 / 3 only, and at 10 % and 0 %
+  `go notes` (SH-5) lost its target; counting short tokens' characters among the partial entries (the
+  first try: `R7` at rank 1,407, behind every name where `al` opens a word).
+- 2026-12-14 — **Specificity: with two or more tokens in the name, the share of the name's words they
+  match adds up to 40 points (§5.11, new)** — `<author> <year>` ranked the paper named by those two
+  words plus two more about 10th, below a folder and notes whose 10–15-word names hold both words and
+  are shallower; nothing rewarded that the query is half of one name and a fifth of the others. Word
+  share, not byte share (a year is a word as much as a title word), extension excluded. Weight sweep
+  20 / 30 / 40 / 60 / 80 / 120 points: `SP-1` rank 2 / 2 / 1 / 1 / 1 / 1; private `R6` (rank 10 without the term) 4 at 30 points and 3
+  from 40 up (the two above it are a same-named copy and a same-length name at the same depth);
+  no gate case moved at any weight; 40 is the smallest that holds `SP-1`. One token is excluded:
+  with one word the share measures mostly how short the name is, and G12 rules that a deeper short
+  name containing the word loses — a single-token share at 40 points inverts G12 (`ruzanski_review`
+  1/3 against the paper's 1/7, +5.7 points against a 2-point depth step). Alternatives rejected:
+  strengthening the existing 0–6-point byte coverage (bytes rank a long title word above the year);
+  an adjacency (phrase) bonus — it would separate `K-2-cold`'s folder from the paper, but no failing
+  real case needs it and it is a second term to tune; left open in the roadmap.
+- 2026-12-14 — **The learned candidate is rank 1 in whatever tier it matches (§5.6, changed from
+  "top of its own tier")** — the rule that frecency never lifts a hit across tiers stands for the
+  bonus; for the item the user chose under this very query (or one it prefixes) it made learning
+  impossible exactly where it is needed: a file that matches with a dropped token beside strict hits
+  was never even scored. Now it is scored on its own (it is always in the frecent or app segment, so
+  that is a one-entry search) and placed first, keeping its own `SearchHit.tier`; a learned item that
+  matches no token is still never shown, and the property test allows exactly that one addition.
+  Pinned by `testLearnedCandidateInTheDroppedTierRanksFirst` (temp tree: the frecent segment holds
+  only paths that exist, so this is not a synthetic relevance case) and `SH-2`, `K-2`. Alternative
+  rejected: lifting every frecent partial match (frecency would then add non-learned partial hits,
+  which is what "frecency never lifts a non-match" forbids).
+- 2026-12-14 — **A typo's correction reaches what was learned under the right spelling; the typo
+  tier's order between equal text scores is the user's (§5.3, §5.6)** — the misspelt author's papers
+  tie on text, so the first was an mtime accident. Checked first: the frecency bonus already applied
+  inside the typo tier (`TY-1` held before the change); the learned key did not reach it, because it is
+  the typed query. Now, with no learned candidate for the typed query, a typo hit is learned when it is
+  the learned candidate of the query as it corrected it (`Corpus.correctedQuery`: `tarvin` → `tavrin`).
+  `K-3` restated: cold, one token carries no information to choose among one author's papers (G3 holds
+  its rank, 3); learned under `tavrin`, the paper is first under `tarvin` above a paper opened three
+  times (rank 2 → 1). Alternatives rejected: a "fewer path components" tie-break (depth is already in
+  the text score, §5.2); mapping every frecency query through edit distance at lookup (a scan of every
+  stored query per keystroke, and it would learn across unrelated near-spellings).
+- 2026-12-14 — **`testScopelessResponsesAreUnchanged` pins the last ranking change's answers, not
+  6bfc784's (§12, §14)** — it proved the §14 claim (absent `scope` reproduces the old answer byte for
+  byte) when the fields were added; §5.10/§5.11 change every multi-token score, so the old digests can
+  only fail, and commit 6bfc784 left the history when it was reset. The digests are now regenerated
+  from the commit that changes ranking (`scripts/regen-scope-digests.sh <commit>`, default HEAD) and
+  keep catching unintended changes to any of the 24 answers. Alternative rejected: deleting the test
+  (the byte-level guard is what catches an accidental score change).

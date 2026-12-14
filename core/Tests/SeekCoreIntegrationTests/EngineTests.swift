@@ -163,6 +163,26 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(search(e2, "sa").first?.path, "/Applications/Safari.app")
     }
 
+    /// §5.6: a learned candidate is rank 1 in whatever tier it matches. The paper misses `notes`
+    /// (a dropped-token match, §5.4) while a note matches every word strictly, so the dropped pass
+    /// never runs — learning reaches it anyway. Real files: the frecent segment holds only paths
+    /// that exist, which is why this is not a relevance case on the synthetic corpus.
+    func testLearnedCandidateInTheDroppedTierRanksFirst() throws {
+        let t = try TempTree()
+        t.file("lib/Glaciology/Velkner_2023_Shelf-Collapse.pdf")
+        t.file("Notes/reading group - velkner shelf paper discussion.md")
+        let paper = t.path("lib/Glaciology/Velkner_2023_Shelf-Collapse.pdf")
+        let e = engine(t, apps: [], files: corpus([(paper, .file), (t.path("Notes/reading group - velkner shelf paper discussion.md"), .file)]))
+        XCTAssertFalse(search(e, "velkner shelf notes").contains { $0.path == paper }, "precondition: not a hit cold")
+        e.recordActivation(SearchHit(kind: .file, path: paper, title: ""), query: "velkner shelf notes")
+        let hits = e.search(SearchQuery(text: "velkner shelf notes"), isCancelled: { false })?.hits ?? []
+        XCTAssertEqual(hits.first?.path, paper)
+        XCTAssertEqual(hits.first?.tier, .partial, "its tier stays what it matched in")
+        XCTAssertEqual(hits.count, 2)
+        // Learned under that query only: an unrelated query that it does not match stays without it.
+        XCTAssertFalse(search(e, "reading group").contains { $0.path == paper })
+    }
+
     func testBonusReordersNearTiesAndNeverAddsNonMatches() throws {
         let t = try TempTree()
         for n in ["alpha", "beta", "gamma"] { t.file("w/Notes_\(n).md") }

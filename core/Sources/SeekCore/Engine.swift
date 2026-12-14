@@ -227,17 +227,43 @@ public final class Engine: SearchEngine, @unchecked Sendable {
             let b = fre.bonus(paths[k], now: now)
             if b != 0 { out[k] = SegmentHit(segment: out[k].segment, hit: MatchHit(entry: out[k].hit.entry, rank: out[k].hit.rank + b, tier: out[k].hit.tier)) }
         }
-        if let learned = fre.learned(for: query.text, now: now), let k = byPath[learned] {
-            let tier = out[k].hit.tier
-            let others = out.indices.filter { $0 != k && out[$0].hit.tier == tier }.map { out[$0].hit.rank }
-            if let top = others.max(), top >= out[k].hit.rank {
-                out[k] = SegmentHit(segment: out[k].segment, hit: MatchHit(entry: out[k].hit.entry, rank: top + 1, tier: tier))
+        // §5.6: the learned candidate of the typed query is scored even when the passes above
+        // did not reach its tier (a dropped-token match beside strict hits, §5.4); it is
+        // always in the frecent or the app segment, so this is one tiny search.
+        let typedLearned = fre.learned(for: query.text, now: now)
+        if let learned = typedLearned, byPath[learned] == nil {
+            for seg in [freSeg, appSeg] where seg >= 0 {
+                let c = segs[seg].corpus
+                let live = (segs[seg].live ?? Array(0..<Int32(c.count))).filter { c.path(Int($0)) == learned }
+                guard !live.isEmpty,
+                      let one = matchSegments([Segment(corpus: c, live: live)], query.text, limit: live.count)?.hits.first else { continue }
+                let h = SegmentHit(segment: seg, hit: MatchHit(entry: one.hit.entry, rank: one.hit.rank + fre.bonus(learned, now: now),
+                                                                 tier: one.hit.tier))
+                byPath[learned] = out.count
+                out.append(h)
+                paths.append(learned)
+                break
             }
         }
         out.sort { a, b in
             if a.hit.tier != b.hit.tier { return a.hit.tier.rawValue < b.hit.tier.rawValue }
             return segmentBetter(segs, a, b)
         }
+        // §5.6: the learned candidate is rank 1 in whatever tier it matched. Without one for the
+        // typed query, a typo hit is learned when it is the learned candidate of the query as the
+        // typo corrected it (`tarvin` → `tavrin`, §5.3): the learned key is the word it matched.
+        var learnedAt = typedLearned.flatMap { p in out.firstIndex { segs[$0.segment].corpus.path(Int($0.hit.entry)) == p } }
+        if learnedAt == nil && r.query.typoTokens != 0 {
+            var cache: [String: String?] = [:]
+            for (k, h) in out.enumerated() where h.hit.tier == .typo {
+                let c = segs[h.segment].corpus
+                let cq = c.correctedQuery(r.query, entry: Int(h.hit.entry))
+                let l = cache[cq] ?? fre.learned(for: cq, now: now)
+                cache[cq] = l
+                if l == c.path(Int(h.hit.entry)) { learnedAt = k; break }
+            }
+        }
+        if let k = learnedAt, k > 0 { out.insert(out.remove(at: k), at: 0) }
         // A frecent path deleted since it was recorded is not shown.
         var final: [SegmentHit] = []
         for h in out where final.count < limit {

@@ -7,7 +7,9 @@
 //                token may match a name word at Damerau–Levenshtein 1 (§5.3);
 //   3. dropped — only when passes 1–2 found nothing and there are ≥ 2 tokens:
 //                entries matching a subset of the tokens, ranked by how many query
-//                characters they explain (§5.4).
+//                characters they explain (§5.4). Entries that miss only tokens of
+//                one or two characters (and match every longer one) are found by
+//                the strict pass and join this tier whatever passes 1–2 found (§5.10).
 // Ranks are tier-major, so every strict hit outranks every typo hit, which
 // outranks every dropped-token hit. Ties fall to mtime, path length, bytes (§5.7).
 
@@ -55,7 +57,7 @@ public struct MatchResult: Sendable {
 
 private let NO = Int32.min
 private let chunkSize = 8192
-// Tier bases: entry scores stay within ±50,000,000, dropped-tier ranks under 10,000,000.
+// Tier bases: entry scores stay within ±50,000,000, dropped-tier ranks under 10,100,000.
 private let strictBase: Int32 = 300_000_000
 private let typoBase: Int32 = 200_000_000
 /// §5.5 kind bonus of an app (directory 60, file 0), in tenths of a token point: 30
@@ -64,6 +66,10 @@ private let typoBase: Int32 = 200_000_000
 let appBonus = 300
 /// §5.2: names longer than this many folded bytes are prose and lose 1 point per 4 bytes over (≤ 30).
 let longName = 80
+/// §5.11 specificity, in tenths of a point: when two or more tokens match in the name, this
+/// times the share of the name's words they match (extension excluded, at most 1).
+/// 40 points: the smallest of 20/30/40/60/80/120 that holds SP-1 (2026-12-14, docs/DECISIONS.md).
+let specificityWeight = 400
 
 /// Cancellation flag shared between a task's cancellation handler and the scan's
 /// worker threads.
@@ -144,6 +150,27 @@ extension Corpus {
                     titleMatches: titleMatches(sc, entry: e, tier: hit.tier),
                     score: hit.rank, bundleID: nil, tier: hit.tier.api,
                     modified: k == .app ? nil : Date(timeIntervalSince1970: TimeInterval(records[e].mtime)))
+            }
+        }
+    }
+
+    /// The query as entry `e` spelled it (§5.6): each token that matched only at edit distance 1
+    /// (§5.3) is replaced by the folded name word, or word prefix, it matched; the others stay.
+    /// Folded tokens joined by one space, as `Frecency.normalize` stores queries.
+    public func correctedQuery(_ q: PreparedQuery, entry e: Int) -> String {
+        let r = records[e]
+        return withScorer(q, typoTokens: q.typoTokens, table: nil) { sc in
+            withUnsafeTemporaryAllocation(of: Int32.self, capacity: Int(r.nameLength) + 64) { buf in
+                // Invariant: a token records at most max(token length, name length) positions.
+                (0..<sc.nTok).map { t -> String in
+                    var np = 0
+                    if sc.token(t, r, nil, nil).score == NO, q.typoTokens & (1 << UInt32(t)) != 0,
+                       sc.typo(t, r, buf.baseAddress, &np) != NO, np > 0 {
+                        let a = Int(buf[0])
+                        return String(decoding: folded[a..<(a + np)], as: UTF8.self)
+                    }
+                    return String(decoding: q.tokens[t], as: UTF8.self)
+                }.joined(separator: " ")
             }
         }
     }
@@ -339,23 +366,28 @@ public func matchSegments(
     if isCancelled() { return nil }
 
     /// Runs one phase on every active segment; nil when cancelled.
-    func run(_ phase: Phase, _ tier: MatchTier, typoSet: UInt32) -> (hits: [SegmentHit], kept: [SegmentHit], count: Int, flags: UInt32)? {
-        var hits: [SegmentHit] = []
-        var kept: [SegmentHit] = []
-        var count = 0
+    typealias Run = (hits: [SegmentHit], kept: [SegmentHit], count: Int, flags: UInt32,
+                     partial: [SegmentHit], partialKept: [SegmentHit], partialCount: Int)
+    func run(_ phase: Phase, _ tier: MatchTier, typoSet: UInt32) -> Run? {
+        var hits: [SegmentHit] = [], kept: [SegmentHit] = []
+        var partial: [SegmentHit] = [], partialKept: [SegmentHit] = []
+        var count = 0, partialCount = 0
         var flags: UInt32 = 0
         for i in active {
             let all = keepAll.contains(i)
             guard let out = segs[i].corpus.phase(phase, query, typoSet: typoSet, table: tables[i], among: segs[i].live,
                                                  limit: all ? segs[i].count : limit, isCancelled: isCancelled) else { return nil }
             let mapped = out.hits.map { SegmentHit(segment: i, hit: MatchHit(entry: $0.entry, rank: $0.rank, tier: tier)) }
-            if all { kept += mapped } else { hits += mapped }
+            let pmapped = out.partial.map { SegmentHit(segment: i, hit: MatchHit(entry: $0.entry, rank: $0.rank, tier: .dropped)) }
+            if all { kept += mapped; partialKept += pmapped } else { hits += mapped; partial += pmapped }
             count += out.count
+            partialCount += out.partialCount
             flags |= out.flags
         }
-        if active.count > 1 { hits.sort { segmentBetter(segs, $0, $1) } }
+        if active.count > 1 { hits.sort { segmentBetter(segs, $0, $1) }; partial.sort { segmentBetter(segs, $0, $1) } }
         kept.sort { segmentBetter(segs, $0, $1) }
-        return (Array(hits.prefix(limit)), kept, count, flags)
+        partialKept.sort { segmentBetter(segs, $0, $1) }
+        return (Array(hits.prefix(limit)), kept, count, flags, Array(partial.prefix(limit)), partialKept, partialCount)
     }
 
     guard let strict = run(.strict, .strict, typoSet: 0) else { return nil }
@@ -379,6 +411,13 @@ public func matchSegments(
         hits = dropped.hits
         kept = dropped.kept
         total = dropped.count
+    } else if strict.partialCount > 0 {
+        // §5.10: entries that miss only short tokens are dropped-tier hits even beside
+        // strict or typo hits; the dropped pass would rank them exactly so (first, since
+        // they explain every longer token). Their title matches use no typo tokens.
+        hits += strict.partial.prefix(max(0, limit - hits.count))
+        kept += strict.partialKept
+        total += strict.partialCount
     }
     return (hits + kept, total, query)
 }
@@ -451,12 +490,17 @@ struct Scorer {
         var hits: [Cand]
         var count: Int
         var flags: UInt32
+        /// Strict pass only: entries missing nothing but short tokens, ranked as dropped-tier hits (§5.10).
+        var partial: [Cand] = []
+        var partialCount = 0
     }
 
     private struct ChunkOut {
         var hits: [Cand] = []
         var count = 0
         var flags: UInt32 = 0
+        var partial: [Cand] = []
+        var partialCount = 0
         var cancelled = false
     }
 
@@ -467,6 +511,7 @@ struct Scorer {
         longSet: UInt32, allSet: UInt32, isCancelled: () -> Bool
     ) -> PhaseOut? {
         let chunks = (n + chunkSize - 1) / chunkSize
+        let hasShort = (0..<nTok).contains { tLen[$0] <= 2 }
         var outs = [ChunkOut](repeating: ChunkOut(), count: chunks)
         outs.withUnsafeMutableBufferPointer { ob in
             // Invariant: iteration c writes only ob[c].
@@ -476,63 +521,99 @@ struct Scorer {
                 heap.reserveCapacity(limit)
                 var count = 0
                 var flags: UInt32 = 0
+                var pheap: [Cand] = []
+                var pcount = 0
                 let lo = c * chunkSize
                 let hi = min(n, lo + chunkSize)
                 for k in lo..<hi {
                     let e: Int
                     if let idx { e = Int(idx[k]) } else { e = k }
                     let rank: Int32
+                    var partial = false
                     switch phase {
-                    case .strict: rank = strict(e, longSet: longSet, flags: &flags)
+                    case .strict: rank = strict(e, longSet: longSet, allSet: allSet, hasShort: hasShort, flags: &flags, partial: &partial)
                     case .typo: rank = typo(e)
                     case .dropped: rank = dropped(e, allSet: allSet)
                     }
                     if rank == NO { continue }
+                    if partial {
+                        pcount += 1
+                        push(Cand(rank: rank, entry: Int32(e)), &pheap, limit)
+                        continue
+                    }
                     count += 1
                     push(Cand(rank: rank, entry: Int32(e)), &heap, limit)
                 }
-                ob[c] = ChunkOut(hits: heap, count: count, flags: flags, cancelled: false)
+                ob[c] = ChunkOut(hits: heap, count: count, flags: flags, partial: pheap, partialCount: pcount, cancelled: false)
             }
         }
         if outs.contains(where: { $0.cancelled }) || isCancelled() { return nil }
         var all: [Cand] = []
+        var partial: [Cand] = []
         var count = 0
+        var partialCount = 0
         var flags: UInt32 = 0
         for o in outs {
             all += o.hits
+            partial += o.partial
             count += o.count
+            partialCount += o.partialCount
             flags |= o.flags
         }
         all.sort(by: better)
-        return PhaseOut(hits: Array(all.prefix(limit)), count: count, flags: flags)
+        partial.sort(by: better)
+        return PhaseOut(hits: Array(all.prefix(limit)), count: count, flags: flags,
+                        partial: Array(partial.prefix(limit)), partialCount: partialCount)
     }
 
     // MARK: per-entry evaluation
 
+    /// Every token matches: a strict rank. Every token of three or more characters
+    /// matches (there is one) but a shorter one does not: `partial` is set and the
+    /// rank is the dropped tier's (§5.10). Otherwise NO.
     @inline(__always)
-    private func strict(_ e: Int, longSet: UInt32, flags: inout UInt32) -> Int32 {
+    private func strict(_ e: Int, longSet: UInt32, allSet: UInt32, hasShort: Bool, flags: inout UInt32, partial: inout Bool) -> Int32 {
         let r = R[e]
         var all = true
+        var shortMissing = false
+        var anyLong = false
         var sum: Int32 = 0
         var nameChars = 0
-        for t in 0..<nTok {
-            let bit = UInt32(1) << UInt32(t)
-            // After a failure, keep testing only long tokens whose "matched a name
-            // somewhere" flag (the §5.3 trigger) is still unknown in this chunk.
-            if !all && (longSet & ~flags & bit) == 0 { continue }
-            let m = token(t, r, nil, nil)
-            if m.score == NO {
-                all = false
-                if longSet & ~flags == 0 { return NO }
-                continue
+        var nameToks = 0
+        // Tokens of three or more characters first, then the short ones: a sum does not
+        // depend on the order, and a short token's miss then means "only short ones missed".
+        // A query with no short token takes one pass, as before §5.10.
+        for pass in 0..<(hasShort ? 2 : 1) {
+            for t in 0..<nTok {
+                let isShort = hasShort && tLen[t] <= 2
+                if hasShort && isShort != (pass == 1) { continue }
+                let bit = UInt32(1) << UInt32(t)
+                // After a failure, keep testing only long tokens whose "matched a name
+                // somewhere" flag (the §5.3 trigger) is still unknown in this chunk.
+                if !all && (longSet & ~flags & bit) == 0 { continue }
+                if !isShort { anyLong = true }
+                let m = token(t, r, nil, nil)
+                if m.score == NO {
+                    if isShort && all { shortMissing = true; continue }
+                    all = false
+                    if longSet & ~flags == 0 { return NO }
+                    continue
+                }
+                if m.inName {
+                    flags |= bit
+                    nameChars += Int(tLen[t])
+                    nameToks += 1
+                }
+                sum += m.score
             }
-            if m.inName {
-                flags |= bit
-                nameChars += Int(tLen[t])
-            }
-            sum += m.score
         }
-        return all ? strictBase + adjust(r, sum, nameChars) : NO
+        guard all else { return NO }
+        if shortMissing {
+            guard anyLong else { return NO }
+            partial = true
+            return dropped(e, allSet: allSet)
+        }
+        return strictBase + adjust(r, sum, nameChars, nameToks)
     }
 
     @inline(__always)
@@ -541,6 +622,7 @@ struct Scorer {
         var used = false
         var sum: Int32 = 0
         var nameChars = 0
+        var nameToks = 0
         for t in 0..<nTok {
             var m = token(t, r, nil, nil)
             if m.score == NO {
@@ -549,11 +631,11 @@ struct Scorer {
                 if m.score == NO { return NO }
                 used = true
             }
-            if m.inName { nameChars += Int(tLen[t]) }
+            if m.inName { nameChars += Int(tLen[t]); nameToks += 1 }
             sum += m.score
         }
         // An entry with no typo token used was already counted by the strict pass.
-        return used ? typoBase + adjust(r, sum, nameChars) : NO
+        return used ? typoBase + adjust(r, sum, nameChars, nameToks) : NO
     }
 
     @inline(__always)
@@ -561,19 +643,33 @@ struct Scorer {
         let r = R[e]
         var matched: UInt32 = 0
         var chars = 0
-        var sum: Int32 = 0
-        var nameChars = 0
+        var sum: Int32 = 0, longSum: Int32 = 0
+        var nameChars = 0, longNameChars = 0
+        var nameToks = 0, longNameToks = 0
+        var longMissing = false, anyLong = false
         for t in 0..<nTok {
+            let long = tLen[t] > 2
+            if long { anyLong = true }
             let m = token(t, r, nil, nil)
-            if m.score == NO { continue }
+            if m.score == NO { if long { longMissing = true }; continue }
             matched |= 1 << UInt32(t)
             chars += Int(tLen[t])
-            if m.inName { nameChars += Int(tLen[t]) }
+            if m.inName { nameChars += Int(tLen[t]); nameToks += 1 }
             sum += m.score
+            if long {
+                longSum += m.score
+                if m.inName { longNameChars += Int(tLen[t]); longNameToks += 1 }
+            }
         }
         if matched == 0 || matched == allSet { return NO }
+        // §5.10: an entry that misses only short tokens ranks first in the tier, and among such
+        // entries the short tokens count for nothing (`al` opening "Albedo" is no evidence).
+        if anyLong && !longMissing {
+            let text = min(max(Int(adjust(r, longSum, longNameChars, longNameToks)) + 50_000, 0), 99_999)
+            return Int32(100 * 100_000 + text)
+        }
         // Rank by query characters explained, then text score (§5.4).
-        let text = min(max(Int(adjust(r, sum, nameChars)) + 50_000, 0), 99_999)
+        let text = min(max(Int(adjust(r, sum, nameChars, nameToks)) + 50_000, 0), 99_999)
         return Int32(min(chars, 99) * 100_000 + text)
     }
 
@@ -584,9 +680,11 @@ struct Scorer {
     /// word loses even when its name is shorter) and hidden components, plus the
     /// kind bonus that breaks near-ties app > directory > file (§5.5).
     @inline(__always)
-    private func adjust(_ r: EntryRecord, _ sum: Int32, _ nameChars: Int) -> Int32 {
+    private func adjust(_ r: EntryRecord, _ sum: Int32, _ nameChars: Int, _ nameToks: Int) -> Int32 {
         let nameLen = max(1, Int(r.nameLength))
         var s = 10 * Int(sum) + 60 * min(nameChars, nameLen) * min(nameChars, 4) / (4 * nameLen)
+        // §5.11: two or more tokens in the name, and the name is mostly those words.
+        if nameToks >= 2 { s += specificityWeight * min(nameToks, nameWords(r)) / nameWords(r) }
         // An app's install location (`/System/Library/CoreServices/Finder.app`) is not relevance.
         if r.kind != 0 { s -= 20 * min(Int(r.depth), 15) }
         // A name longer than 80 bytes is prose (a note or log titled by a sentence):
@@ -596,6 +694,26 @@ struct Scorer {
         if r.flags & 2 != 0 { s -= 80 }
         s += r.kind == 0 ? appBonus : (r.kind == 1 ? 60 : 0)
         return Int32(s)
+    }
+
+    /// Words of the folded name (§3 word starts that are not separators), without a file's
+    /// extension; at least 1. Read only for candidates that matched two or more name tokens.
+    @inline(__always)
+    private func nameWords(_ r: EntryRecord) -> Int {
+        let s = Int(r.nameOffset)
+        let e = s + Int(r.nameLength)
+        var n = 0
+        var lastDot = -1
+        var p = s
+        while p < e {
+            let b = T[p]
+            if b == 0x2E { lastDot = p }
+            if !Fold.isSeparator(b) && isWS(p, s, r.nameStarts) { n += 1 }
+            p += 1
+        }
+        // A file's extension: 1–8 bytes after the last dot, no separator among them, not a leading dot.
+        if r.kind == 2 && lastDot > s && e - lastDot - 1 >= 1 && e - lastDot - 1 <= 8 { n -= 1 }
+        return max(1, n)
     }
 
     // MARK: token matching

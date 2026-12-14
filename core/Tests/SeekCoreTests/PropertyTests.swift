@@ -174,7 +174,9 @@ final class PropertyTests: XCTestCase {
     }
 
     /// §5.6: frecency adjusts, text decides — activations never add a path that the same query
-    /// does not match without them (checked over every hit, not a top-N).
+    /// does not match without them (checked over every hit, not a top-N). The one addition allowed
+    /// (amended 2026-12-14 with §5.6) is the query's learned candidate, which is scored in whatever
+    /// tier it matches — a dropped-token match beside strict hits — and must still match some token.
     func testFrecencyNeverLiftsANonMatch() throws {
         for seed in Self.seeds {
             var gen = Gen(rng: SeededRandom(seed: seed))
@@ -191,10 +193,16 @@ final class PropertyTests: XCTestCase {
             let plain = RelevanceEval.syntheticEngine(c, stateDirectory: URL(fileURLWithPath: t.seekHome + "/plain"))
             let used = RelevanceEval.syntheticEngine(c, stateDirectory: URL(fileURLWithPath: t.seekHome + "/used"))
             var r = SeededRandom(seed: seed ^ 0xF4E)
+            // The same activations in a bare Frecency with the engines' clock, to name each query's learned candidate.
+            var mirror = Frecency()
+            let clock = Date(timeIntervalSince1970: 1_800_000_000)
             for _ in 0..<40 {
                 let p = r.pick(paths)
-                used.recordActivation(SearchHit(kind: .file, path: p, title: (p as NSString).lastPathComponent), query: gen.query())
+                let q = gen.query()
+                used.recordActivation(SearchHit(kind: .file, path: p, title: (p as NSString).lastPathComponent), query: q)
+                mirror.record(p, query: q, now: clock)
             }
+            var learnedAdded = 0
             for _ in 0..<60 {
                 let q = gen.query()
                 // A query that folds to no token (only combining marks) is the empty query, which
@@ -202,8 +210,19 @@ final class PropertyTests: XCTestCase {
                 guard !Fold.tokens(q).isEmpty else { continue }
                 let without = Set((plain.search(SearchQuery(text: q, limit: 1000), isCancelled: { false })?.hits ?? []).map(\.path))
                 let with = (used.search(SearchQuery(text: q, limit: 1000), isCancelled: { false })?.hits ?? []).map(\.path)
-                XCTAssertTrue(with.allSatisfy(without.contains), "\(q) — " + seedNote(seed, "PropertyTests/testFrecencyNeverLiftsANonMatch"))
+                let learned = mirror.learned(for: q, now: clock)
+                let extra = with.filter { !without.contains($0) }
+                XCTAssertTrue(extra.allSatisfy { $0 == learned }, "\(q): \(extra) — " + seedNote(seed, "PropertyTests/testFrecencyNeverLiftsANonMatch"))
+                if let l = learned, extra.contains(l) {
+                    learnedAdded += 1
+                    // It matches some token of the query on its own (a one-entry corpus answers it).
+                    var one = CorpusBuilder()
+                    _ = one.append(path: l, kind: .file, mtime: 1_600_000_000)
+                    XCTAssertFalse((Generation(segments: [Segment(corpus: one.freeze())]).search(SearchQuery(text: q))?.hits ?? []).isEmpty,
+                                   "\(q): the added learned candidate matches — " + seedNote(seed, "PropertyTests/testFrecencyNeverLiftsANonMatch"))
+                }
             }
+            print("seed \(seed): learned candidates added beside the plain hits: \(learnedAdded)")
             plain.stop()
             used.stop()
         }

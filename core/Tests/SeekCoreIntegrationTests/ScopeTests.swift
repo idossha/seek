@@ -3,12 +3,13 @@
 // the walk skips is listed from disk), `SearchHit.tier` (§5.3, §5.4) and
 // `SearchHit.modified`. Fixtures are temp trees this file writes and the evaluation
 // corpus (`EvaluationFixture`); each expected path follows from the rule named beside it.
-// `testScopelessResponsesAreUnchanged` compares digests of the responses produced
-// by commit 6bfc784's engine (before the fields existed) for the same queries over the
-// evaluation corpus, with the new fields stripped: absent reproduces the previous
-// behaviour byte for byte (§14). The digests were regenerated on 2026-12-14, when the
-// corpus's vocabulary was replaced by invented names: 6bfc784's `core/` sources with
-// today's `Synthetic.swift`, the digest code below, `scripts/regen-scope-digests.sh`.
+// `testScopelessResponsesAreUnchanged` compares digests of the scope-less responses for 24
+// queries over the evaluation corpus, `tier` and `modified` stripped, with those of the last
+// commit that changed ranking on purpose: an unintended change to any answer, score included,
+// fails it. It first proved the §14 claim — absent reproduces the previous behaviour byte for
+// byte — against commit 6bfc784 (before `scope`, `tier`, `modified`); since 2026-12-14 (§5.10,
+// §5.11 changed every multi-token score) the digests are the ranking change's own, and every
+// later ranking decision regenerates them with `scripts/regen-scope-digests.sh <commit>`.
 // Reproduce: swift test --package-path core --filter ScopeTests. 2026-12-13.
 
 import XCTest
@@ -20,19 +21,20 @@ final class ScopeTests: XCTestCase {
 
     // MARK: absent reproduces the previous behaviour
 
-    /// FNV-1a 64 of the sorted-key JSON of each response (elapsed time zeroed),
-    /// printed by this file's digest code run against commit 6bfc784.
+    /// FNV-1a 64 of the sorted-key JSON of each response (elapsed time zeroed, `tier` and
+    /// `modified` stripped), printed by `scripts/regen-scope-digests.sh` at the last ranking change
+    /// (commit "a missed short token no longer hides a complete match", §5.10, §5.11, 2026-12-14).
     /// Pairs, not a dictionary: Swift `String` equality merges the two Dörrfeld spellings.
     static let before: KeyValuePairs<String, String> = [
-        "2018 tavrin": "344ebbebc22599b1", "reference lib": "133fe51993455477",
+        "2018 tavrin": "b2cd9526bd17c6f4", "reference lib": "3f399f5002f50b4b",
         "d\u{00F6}rrfeld": "a9d49dbda97bcf8a", "do\u{0308}rrfeld": "3a7d5bc8290a6578",
-        "dorrfeld": "25e72002597112e4", "halberg 2026": "307863cc24fbc5d2", "halberg et al 2026": "110df1d05984ae0e",
-        "ruzanski": "a265d35b1d4d95bb", "corstan": "a7ce5a5799200c7c", "quan 2024": "6d2afaccbf996f1a",
-        "autosamp ruzanski 2025": "55386852304fe07b", "tavrin 2018": "c99b201f4aa7d57f",
-        "tavrin": "bc85242ec08e8cf3", "tarvin": "c54097402fe2a173", "s": "94f31682b96b35aa",
+        "dorrfeld": "25e72002597112e4", "halberg 2026": "328b72728962e254", "halberg et al 2026": "c62b758bad554385",
+        "ruzanski": "a265d35b1d4d95bb", "corstan": "a7ce5a5799200c7c", "quan 2024": "89af0adab79b66df",
+        "autosamp ruzanski 2025": "b1933121c81375c0", "tavrin 2018": "b6a85d2a60c50cd6",
+        "tavrin": "bc85242ec08e8cf3", "tarvin": "c54097402fe2a173", "s": "95011682b9777306",
         "saf": "6cbec668c2bfe2d7", "poly": "aa9926821739e1d4", "salinity": "aa7deefc92e58758",
         "fx-too": "98d87077c01eb5e", "vsc": "a4a9cb4b05111c12", "zzzzqqqq": "3dd5ebe556d14281",
-        "": "39a5e53551532465", "pdf": "1ac5374dfbbbccc2", "map": "3e5bdcdaacaafbd"
+        "": "39a5e53551532465", "pdf": "1ac8374dfbbe0299", "map": "3e5bdcdaacaafbd"
     ]
 
     static func digest(_ r: SearchResponse) -> String {
@@ -53,7 +55,7 @@ final class ScopeTests: XCTestCase {
             guard let r = EvaluationFixture.engine.search(SearchQuery(text: q), isCancelled: { false }) else {
                 return XCTFail("nil for \(q)")
             }
-            XCTAssertEqual(Self.digest(r), d, "response for \"\(q)\" differs from 6bfc784")
+            XCTAssertEqual(Self.digest(r), d, "response for \"\(q)\" differs from the last ranking change's")
         }
     }
 

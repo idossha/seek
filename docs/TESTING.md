@@ -94,6 +94,8 @@ are functional (Safari, Visual Studio Code, Slack, Ghostty, Finder). The named e
 | an app whose display name differs from its file name | the fake bundles of `AppCatalogTests`; `PolyGlyph.app` (`pg`, camel case) |
 | a long prose name against a short one | a 105-byte note and `expired-permit-scan.png` |
 | the known weaknesses | `Brask_2025_…` with a session log and a shallow folder of the same words |
+| a four-word paper against a folder and 10–13-word notes holding the same two words, one of them `velkner et al 2023` literally (§5.10, §5.11; the private R6/R7 shape) | `Velkner_2023_Shelf-Collapse.pdf` and the `2023 … velkner …` notes |
+| a two-character token that is the point of the query | `field_report_v2.pdf` / `field_report.pdf`, `ui-kit`, `go-notes.md` |
 
 The shell's fixture (`app/Sources/SeekShell/FixtureEngine.swift`) repeats a few of these names, since
 SeekShell may not import SeekCore (§2). **Privacy rule:** nothing in the repository may name a real
@@ -179,8 +181,13 @@ ranked queries, top-1, top-3, MRR), the overall line, every failure with its top
 `FAIL`. `RelevanceTests` also checks that every named path is in the corpus, that §12's ids and every
 category have a case, and drives the runner and the validator red with deliberately wrong cases.
 
-The metrics on 2026-12-14: 48 cases, gate 45/45, tracked 0/3; top-1 0.767, top-3 0.977, MRR 0.857 over
-43 ranked queries. A ranking change is judged by these numbers moving, case by case.
+The metrics on 2026-12-14, after §5.10/§5.11 and learning across tiers: 59 cases, gate 58/58, tracked
+0/1 (`K-2-cold`); top-1 0.796, top-3 1.000, MRR 0.886 over 54 ranked queries. Over the 43 queries
+ranked before that change (the cold forms of `K-2` and `K-3`): top-1 0.767 → 0.767, top-3 0.977 →
+1.000, MRR 0.857 → 0.864. A ranking change is judged by these numbers moving, case by case.
+Cases that need a frecent path to exist on disk (a learned candidate outside every textual tier) are
+Engine tests on a temp tree instead, because the evaluation corpus is not on disk
+(`testLearnedCandidateInTheDroppedTierRanksFirst`).
 
 ## Robustness and fuzz
 
@@ -210,7 +217,7 @@ Seeded and bounded; each case asserts its own time bound in a debug build.
 | `IndexEquivalenceTests.swift` | `testIncrementalEqualsFreshWalk` (+ `…UnderDefaultScope`): random creates, deletes, renames, subtree moves, case-only and NFC↔NFD renames, mtime changes, excluded directories, bundles and links; events simulated as FSEvents reports them (coalesced, shuffled, duplicated); after every batch, every entry and every query answer equals a fresh walk's. `testSegmentsSearchAsOneCorpus` |
 | `WatcherTests.swift` | `testWatcherReflectsChanges` (§6.6, §10 #5: within 2 s, prints change-to-searchable times), `testCaseOnlyRename`, `testRealEventsEqualFreshWalk`, `testResumeFromSnapshot` |
 | `EngineTests.swift` | the Engine (§4): every app name findable, an `.app` the walk indexed appears once as `app`, `testAppsAnswerBeforeTheWalk` and `testStartReturnsWithAppsLoaded` (§6.8), the empty query, `testLearnedQueryPrefixRanksFirst`, bonus never adds a non-match, `testFrecentFileFoundOutsideTheTextualTopN` (§5.6), determinism with a fixed clock (§5.7), cancellation → nil, status, problems, `testCatalogRescansOnFSEvents` |
-| `ScopeTests.swift` | `testScopelessResponsesAreUnchanged` (digests of commit `6bfc784`'s code on today's corpus for 24 queries; regenerate with `scripts/regen-scope-digests.sh`); `SearchQuery.scope` on a temp tree (§5.9); `testTierThroughTheEngine`; `modified` |
+| `ScopeTests.swift` | `testScopelessResponsesAreUnchanged` (digests of the last ranking change's responses for 24 queries on today's corpus; a ranking decision regenerates them with `scripts/regen-scope-digests.sh <commit>` after committing, then amends); `SearchQuery.scope` on a temp tree (§5.9); `testTierThroughTheEngine`; `modified` |
 | `ReviewFindingsTests.swift` | the M5 review findings, each written red first: a denied root stays in the scope and is reported (§6.7); an NFC→NFD rename leaves no phantom (§6.6); paths past 1,024 bytes are indexed and kept by events, and `EMFILE` is reported; 4,000 created directories in one batch (§10 #5; the release figure is `swift test -c release -Xswiftc -enable-testing --package-path core --filter ReviewFindingsTests/testBatch`); a root of `/` on the functions; a rebuild never blocks `recordActivation`; names that fold to nothing (§3); `titleMatches` for invalid UTF-8 (§4); an entry without a type (§6.2) |
 | `RobustnessTests.swift` | see "Robustness and fuzz" |
 | `SeekCLITests/ImportTests.swift` | `seek-cli import vicinae` (§9): the merge on a fixture; the built binary with a temp `SEEK_HOME` — dry run writes nothing, a running instance is refused, the Vicinae file's bytes and mtime unchanged |
