@@ -258,17 +258,17 @@ final class ResultCellView: NSTableCellView {
     }
 
     /// - Parameters: running: §8.20, the provider's answer for an app row; date: `RowDate` text or nil.
-    func configure(_ hit: SearchHit, selected: Bool, fonts: Fonts, icons: IconCache?, theme: Theme,
+    func configure(_ hit: SearchHit, selected: Bool, fonts: Fonts, icons: IconCache?,
                    running: Bool = false, date: String? = nil) {
         path = hit.path
         tier = hit.tier
-        let primary = selected ? theme[.accentForeground] : theme[.text]
-        let secondary = selected ? theme.selectedSecondary : theme[.secondaryText]
+        let primary = selected ? Palette[.accentForeground] : Palette[.text]
+        let secondary = selected ? Palette.selectedSecondary : Palette[.secondaryText]
         runningDot.isHidden = !running
-        runningDot.color = selected ? theme[.accentForeground] : theme[.running]
+        runningDot.color = selected ? Palette[.accentForeground] : Palette[.running]
         tierMark.isHidden = hit.tier != .typo && hit.tier != .partial
         tierMark.shape = hit.tier == .partial ? .bar : .dot
-        tierMark.color = selected ? theme[.accentForeground] : theme[.tierMark]
+        tierMark.color = selected ? Palette[.accentForeground] : Palette[.tierMark]
         dateLabel.stringValue = date ?? ""
         dateLabel.font = fonts.regular(PanelMetrics.detailFontSize)
         dateLabel.textColor = secondary
@@ -351,8 +351,6 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
     let panel: SeekPanel
     let root = FlippedView()
     let background = NSVisualEffectView()
-    /// §8.21: the theme's surface over the blur (transparent for `system`).
-    let surface = FillView()
     let field = NSTextField()
     let fieldRule = FillView()
     let scroll = NSScrollView()
@@ -369,8 +367,6 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
     let previewRule = FillView()
     /// §8.18: the ⌘K menu, shown while `controller.menu` is non-nil.
     let menuView = ActionMenuView()
-    /// §8.21: every colour the panel draws comes from here.
-    public let theme: Theme
     /// §8.20: whether an app row's app is running, and the clock row dates are relative to.
     let runningApps: RunningApps
     let now: () -> Date
@@ -433,11 +429,10 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
     public init(controller: SearchController, fontFamily: String?, quiet: Bool, loadIcons: Bool = true,
                 animates: Bool? = nil, previewSource: PreviewSource = FixturePreviewSource(),
                 previewRestDelay: TimeInterval = PanelMetrics.previewRestDelay, stateFile: URL? = nil,
-                previewOn: Bool? = nil, screenFrame: (() -> NSRect?)? = nil, theme: Theme = Theme(name: .system),
+                previewOn: Bool? = nil, screenFrame: (() -> NSRect?)? = nil,
                 runningApps: RunningApps? = nil, now: @escaping () -> Date = Date.init) {
         PanelController.instancesCreated += 1
         self.controller = controller
-        self.theme = theme
         self.runningApps = runningApps ?? FixtureRunningApps()
         self.now = now
         let fonts = Fonts(family: fontFamily)
@@ -455,7 +450,7 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         stateProblem = state.problem
         self.previewOn = previewOn ?? state.value?.preview ?? true
         preview = PreviewPane(source: previewSource, engine: controller.engine, icons: icons, fonts: fonts,
-                              restDelay: previewRestDelay, theme: theme)
+                              restDelay: previewRestDelay)
         panel = SeekPanel(
             contentRect: NSRect(x: 0, y: 0, width: PanelMetrics.width, height: PanelMetrics.fieldHeight),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -478,7 +473,6 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         panel.delegate = self
         panel.onKey = { [weak self] action in self?.perform(action) ?? false }
         panel.onMenuText = { [weak self] text in self?.typeIntoMenu(text) ?? false }
-        panel.appearance = theme.appearance
 
         root.wantsLayer = true
         root.layer?.cornerRadius = PanelMetrics.cornerRadius
@@ -490,16 +484,12 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         background.state = .active
         background.autoresizingMask = [.width, .height]
         root.addSubview(background)
-        surface.color = theme[.surface].withAlphaComponent(theme.surfaceOpacity)
-        surface.autoresizingMask = [.width, .height]
-        surface.isHidden = theme.surfaceOpacity == 0
-        root.addSubview(surface)
 
         field.isBordered = false
         field.drawsBackground = false
         field.focusRingType = .none
         field.font = fonts.regular(PanelMetrics.fieldFontSize)
-        field.textColor = theme[.text]
+        field.textColor = Palette[.text]
         setPlaceholder("Search apps, folders and files")
         field.cell?.usesSingleLineMode = true
         field.cell?.lineBreakMode = .byTruncatingHead
@@ -507,7 +497,7 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         root.addSubview(field)
 
         for rule in [fieldRule, footerRule] {
-            rule.color = theme[.separator]
+            rule.color = Palette[.separator]
             root.addSubview(rule)
         }
 
@@ -522,7 +512,7 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         table.focusRingType = .none
         // §8.13: rows draw no selection; the one `highlight` behind them does.
         table.selectionHighlightStyle = .none
-        highlight.color = theme[.selection]
+        highlight.color = Palette[.selection]
         table.addSubview(highlight, positioned: .below, relativeTo: nil)
         highlight.isHidden = true
         table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
@@ -543,25 +533,24 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         root.addSubview(scroll)
 
         footer.font = fonts.regular(PanelMetrics.detailFontSize)
-        footer.textColor = theme[.secondaryText]
+        footer.textColor = Palette[.secondaryText]
         footer.lineBreakMode = .byTruncatingTail
         root.addSubview(footer)
 
         chip.label.font = fonts.regular(PanelMetrics.titleFontSize)
-        chip.label.textColor = theme[.text]
-        chip.fill = theme[.raisedSurface]
+        chip.label.textColor = Palette[.text]
+        chip.fill = Palette[.raisedSurface]
         chip.isHidden = true
         root.addSubview(chip)
         recentLabel.font = fonts.bold(PanelMetrics.detailFontSize)
-        recentLabel.textColor = theme[.secondaryText]
+        recentLabel.textColor = Palette[.secondaryText]
         recentLabel.isHidden = true
         root.addSubview(recentLabel)
-        previewRule.color = theme[.separator]
+        previewRule.color = Palette[.separator]
         root.addSubview(previewRule)
         root.addSubview(preview)
         preview.image.drag = self
         menuView.fonts = fonts
-        menuView.theme = theme
         menuView.isHidden = true
         menuView.onClick = { [weak self] index in
             self?.controller.selectMenuItem(index)
@@ -570,11 +559,11 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
         root.addSubview(menuView)
     }
 
-    /// The field's placeholder in the theme's placeholder colour and the field's font.
+    /// The field's placeholder in the placeholder colour and the field's font.
     private func setPlaceholder(_ text: String) {
         guard field.placeholderAttributedString?.string != text else { return }
         field.placeholderAttributedString = NSAttributedString(string: text, attributes: [
-            .foregroundColor: theme[.placeholder], .font: fonts.regular(PanelMetrics.fieldFontSize),
+            .foregroundColor: Palette[.placeholder], .font: fonts.regular(PanelMetrics.fieldFontSize),
         ])
     }
 
@@ -582,7 +571,7 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
     private func configure(_ cell: ResultCellView, row: Int) {
         let hit = shownHits[row]
         cellConfigurations += 1
-        cell.configure(hit, selected: row == shownSelection, fonts: fonts, icons: icons, theme: theme,
+        cell.configure(hit, selected: row == shownSelection, fonts: fonts, icons: icons,
                        running: hit.kind == .app && hit.bundleID.map(runningApps.isRunning) == true,
                        date: RowDate.text(for: hit, now: now()))
     }
@@ -725,7 +714,6 @@ public final class PanelController: NSObject, NSTableViewDataSource, NSTableView
             root.frame = NSRect(x: 0, y: 0, width: w, height: height)
         }
         background.frame = root.bounds
-        surface.frame = root.bounds
         let fieldLine = ceil(fonts.regular(PanelMetrics.fieldFontSize).boundingRectForFont.height)
         var fieldX: CGFloat = 18
         chip.isHidden = controller.scope == nil

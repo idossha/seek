@@ -545,7 +545,8 @@ Measurement provenance: `[M2Max]` = Apple M2 Max (8P+4E), 32 GB, macOS 15.7.3, A
   characters; tier marks drawn on the icon's corner so they cannot move the title or change its
   truncation. Alternatives rejected: a per-row `NSRunningApplication` lookup (a scan per row per
   frame); a "typo" text badge beside the title (pushes the title, which is what the owner reads).
-- 2026-12-14 — **One token table defines every colour, per theme; Tokyo Night keeps its palette
+- 2026-12-14 — **Superseded 2026-12-14** (themes withdrawn; see "themes are withdrawn" below).
+  **One token table defines every colour, per theme; Tokyo Night keeps its palette
   values even where they fall short of WCAG (§8.21)** — two themes over a dozen views would drift
   without a single table, and the source-reading test is what keeps a view from slipping in a
   colour. The palette's muted `#7a7f9a` measures 4.34:1 on `#1a1b26` and the placeholder 2.06:1
@@ -601,3 +602,19 @@ Measurement provenance: `[M2Max]` = Apple M2 Max (8P+4E), 32 GB, macOS 15.7.3, A
   the reference machine's toolchain. A shared VM cannot judge §10's bars, so the job uploads its table
   and never fails on latency — alternative rejected: a latency gate with a CI-specific bar (a second,
   looser number that would become the one people read).
+
+## 2026-12-14 — themes withdrawn
+
+- 2026-12-14 — **Themes are withdrawn: one system palette, no `theme` key (§8.21 rewritten in place,
+  §7.3, §9; supersedes "One token table defines every colour, per theme")** — the owner tried
+  `tokyo-night` and did not like it, and asked to "remove themes from code for now". What stays is
+  what made the theme pass worth having: one token table (`Palette`, the former `system` values)
+  that every view reads, `testNoViewHardCodesAColour`, `testContrast` and the pixel checks, the
+  `font` key, the sRGB render fix, the action menu and the row adornments. A config file that still
+  says `"theme"` is treated as §7.3 treats any unknown key — ignored, no problem
+  (`testThemeIsAnUnknownKey`) — so a file written while themes existed keeps working without a
+  message nobody can act on; `--render` likewise ignores a `theme` in its state. §8.21 keeps its number.
+  Alternatives rejected: keeping the option with `system` as the only value (an option with one
+  choice is configuration nobody can use); reporting `theme` as a problem (it would flag a file
+  that was valid yesterday, and no other unknown key is reported); keeping the Tokyo Night table
+  unreachable "for later" (dead code the contrast test would have to keep excusing).

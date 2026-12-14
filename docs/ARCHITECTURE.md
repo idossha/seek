@@ -340,16 +340,16 @@ Rules:
    activation. Arithmetic in §5.6; pinned by `testFrecencyTolerance`.
 3. **Config is one JSON file; absent keys take defaults; an unknown key is ignored and a malformed
    file is reported and replaced by defaults in memory, never rewritten.** Keys: `hotkey`
-   (default `option+space`), `roots`, `exclude`, `maxResults`, `font`, `theme`, `terminal`, `editor`.
+   (default `option+space`), `roots`, `exclude`, `maxResults`, `font`, `terminal`, `editor`.
    `roots` (non-empty array of paths, `~` expanded) replaces §6.1's default roots; §6.1's exclusions
    still apply. `exclude` adds to them: an absolute or `~` path excludes that directory's contents, a
    bare name any directory of that name, a relative path with a `/` any directory ending in it.
    `maxResults` (1–1000, default 50) is the `SearchQuery.limit` the panel asks for; `font` (a family
-   name, default the system font); `theme` (`system`, the default, or `tokyo-night`, §8.21; any other
-   value is `system` plus a problem); `terminal` and `editor` (argv templates, §8.18: a non-empty array
+   name, default the system font); `terminal` and `editor` (argv templates, §8.18: a non-empty array
    of strings whose first element is a non-empty program name holding no placeholder, with `{dir}` or
    `{file}` somewhere; `null` or absent is the shell's default; anything else is the default plus a
-   problem — pinned by `testThemeAndLaunchTemplates`). A key of the wrong type takes its default and is named in the
+   problem — pinned by `testLaunchTemplates`). A `theme` key (withdrawn 2026-12-14, §8.21) is an
+   unknown key like any other: ignored, no problem (`testThemeIsAnUnknownKey`). A key of the wrong type takes its default and is named in the
    problem; a file that is not a JSON object yields all defaults and a problem. The file is never
    rewritten; the one write Seek makes is creating it, with every key at its default, when the user
    clicks Open Config (§8.8) and no file exists. The problem is
@@ -560,25 +560,21 @@ Rules:
     frame and its middle truncation are exactly those of an unmarked row
     (`testDatesRunningDotAndTierMarksFromTheLayout`, `testLongTitleWithAMarkStillTruncatesInItsColumn`).
     On the selected row the marks take the accent foreground colour.
-21. **The palette is one typed token table, with a value per theme.** `Theme` (`Theme.swift`) holds
-    the tokens text, secondaryText, placeholder (text role), surface, raisedSurface, accent, selection
-    (surface role), accentForeground (text drawn on accent/selection), separator, running and tierMark
-    (non-text), each with a `system` and a `tokyo-night` value. `system` is the look Seek had: the
-    system's dynamic colours over the popover material (its `surface` token is the colour the
-    material is measured against, not drawn). `tokyo-night` is a dark theme after the Tokyo Night palette — surface
-    `#1a1b26`, raised `#24273a`, separator `#2a2b3d`, text `#e1e3e4`, secondary `#7a7f9a`,
-    placeholder `#494d64`, accent and selection `#8aadf4`, accent foreground `#1a1b26`, running
-    `#a6da95`, tier marks `#eed49f` — dark whatever the system appearance (the panel's appearance is
-    `darkAqua`) and drawn as a 94 % surface over the blur. Every view reads tokens; no other source
-    file names a colour (`testNoViewHardCodesAColour` reads the sources; the preview fixture's image
-    colour is the named exclusion). Contrast (`testContrast`, WCAG 2.x, translucent tokens composited
-    first): every text token on every surface it is drawn on ≥ 4.5:1 and the dot and marks ≥ 3:1, in
-    both themes and both system appearances, except the pairs the test names — Apple's own
-    secondary/placeholder greys and white-on-accent in `system`, and the palette's muted `#7a7f9a`
-    (4.34:1 on the surface) and placeholder in `tokyo-night`. The config `font` applies to every text
+21. **The palette is one typed token table, with one value per token.** `Palette` (`Palette.swift`)
+    maps the tokens text, secondaryText, placeholder (text role), surface, raisedSurface, accent,
+    selection (surface role), accentForeground (text drawn on accent/selection), separator, running
+    and tierMark (non-text) to the system's dynamic colours over the popover material, so the panel
+    follows the system's light or dark appearance (the `surface` token is the colour the material is
+    measured against, not drawn). There is no theme option: the `theme` config key and the
+    `tokyo-night` palette were withdrawn 2026-12-14 (the owner tried it and did not want it). Every
+    view reads tokens; no other source file names a colour (`testNoViewHardCodesAColour` reads the
+    sources; the preview fixture's image colour is the named exclusion). Contrast (`testContrast`,
+    WCAG 2.x, translucent tokens composited first): every text token on every surface it is drawn on
+    ≥ 4.5:1 and the dot and marks ≥ 3:1, in both system appearances, except the pairs the test names
+    — Apple's own secondary/placeholder greys and white-on-accent. The config `font` applies to every text
     element (field, rows, chip, preview, menu, footer); with a monospaced family every text frame is at
     least the font's line height, rows stay 40 pt and the date column stays right-aligned
-    (`testMonospacedFontLaysOutEverywhere`, Menlo). Pinned by `ThemeTests`.
+    (`testMonospacedFontLaysOutEverywhere`, Menlo). Pinned by `PaletteTests.swift`.
 
 ---
 
@@ -617,10 +613,10 @@ Rules:
   colours, the selected row and the selection highlight's frame (§8.13), then exits. No window is ordered onto a screen.
   The state may set `preview` (§8.14), `scopes` (§8.15), `recent` (§8.16), `screen` (the visible
   frame the panel is centred on, §8.2), `menu` (open, `filter`, `selected`, `openWith`, §8.18),
-  `theme` (§8.21), `running` (bundle ids), `tiers` (title → tier) and `now` (the clock, default
+  `running` (bundle ids), `tiers` (title → tier) and `now` (the clock, default
   `FixtureEngine.referenceNow`, §8.20); the layout file reports `window` (the panel's screen frame) and
   `screen`, the menu (frame, header, filter, depth, items with frames and the selected one), per row
-  the title/kind/date frames, `date`, `running` and `tierMark`, the theme and every resolved token,
+  the title/kind/date frames, `date`, `running` and `tierMark`, every resolved token (§8.21),
   every text element's frame, font family and line height (`texts`), the panel's width, `previewOn`, the pane (frame; thumbnail box, image size and whether it
   is a thumbnail; name, detail lines and children with their frames), the scope chip (text, path,
   tooltip, depth, frame), the "Recent" label and the field's placeholder.
@@ -788,8 +784,8 @@ folder named by two words beats the deeper paper; the typo tier cannot tell one 
 | `ActionMenuTests` | §8.18: the list per kind; filter; default argv; substitution never rescans; `testLaunchPassesHostilePathsAsOneArgument`; the menu's keys through the panel; `testMenuReturnRecordsFrecencyAndHistoryLikePlainReturn`; every file action's recorded plan and whether it hides; Open With ▸ and Esc; Search in Folder as Tab; directory and app actions; `--ctl` cmd-k, filter, dry-run argv, activate |
 | `DragTests` | §8.19: the pasteboard's file URL (file, folder, app bundle) from a private pasteboard; focus loss during a drag does not hide; a drop records and hides; a cancel stays and records nothing; the table's data source and the preview image use the same seam |
 | `AdornmentTests` | §8.20: `testRowDateFormatter` (injected clock and locale); dates, running dot and tier marks from the layout file; marks never move the title; the live provider redraws the dot |
-| `ThemeTests` | §8.21: the Tokyo Night table; roles; `testContrast`; `testNoViewHardCodesAColour` with its red self-test; pixels of the highlight, menu card, menu selection, running dot and typo mark in both themes and both appearances; Tokyo Night dark in either appearance; unknown theme → `system`; the menu's layout; `testMonospacedFontLaysOutEverywhere` |
-| `testThemeAndLaunchTemplates` | §7.3: `theme`, `terminal`, `editor` taken when valid; unknown theme, shell strings, empty arrays, templates without a placeholder or with one as the program → default plus a problem |
+| `PaletteTests.swift` | §8.21: roles; `testContrast`; `testNoViewHardCodesAColour` with its red self-test; pixels of the highlight, menu card, menu selection, running dot and typo mark in both appearances; a render state's `theme` ignored; the menu's layout; `testMonospacedFontLaysOutEverywhere` |
+| `testLaunchTemplates` / `testThemeIsAnUnknownKey` | §7.3: `terminal`, `editor` taken when valid; shell strings, empty arrays, templates without a placeholder or with one as the program → default plus a problem; `theme`, whatever its value, ignored with no problem |
 | `HistoryRecallTests` / `testUpAtTheFirstRowEntersAndWalksTheHistory` / `testOtherActionsLeaveHistoryKeepingTheText` | §8.17: every transition of the state machine and its wiring to ↑, ↓, the ⌃ chords, typing, Tab and ↩ |
 | `testHistoryTolerance` / `testActivationWithTextIsRememberedAndPersisted` | §8.17, §3: order, cap, de-duplication, mode 0600, restart; malformed and unreadable files → empty plus a problem, left as they were |
 

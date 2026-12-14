@@ -95,7 +95,7 @@ final class RobustnessTests: XCTestCase {
     /// §7.3: any bytes as config.json give a config, and anything that is not a valid object of
     /// valid keys carries a problem. Mutations of a valid file and raw random bytes.
     func testConfigNeverCrashesAndReportsProblems() {
-        let valid = #"{"hotkey": "option+space", "roots": ["~/Research"], "exclude": ["node_modules"], "maxResults": 50, "theme": "system", "terminal": ["/usr/bin/open", "{dir}"]}"#
+        let valid = #"{"hotkey": "option+space", "roots": ["~/Research"], "exclude": ["node_modules"], "maxResults": 50, "terminal": ["/usr/bin/open", "{dir}"]}"#
         XCTAssertNil(Config.parse(Data(valid.utf8), home: "/Users/user").problem, "the unmutated file is valid")
         for seed in Self.seeds {
             var r = SeededRandom(seed: seed)

@@ -129,7 +129,7 @@ building the index writes its snapshot there.
 | `RelevanceTests.swift` | see "Relevance" |
 | `ImportWallTests.swift` | §2: no AppKit/SwiftUI/Cocoa under `core/`, with its pattern driven red |
 | `SnapshotTests.swift` | `testSnapshotCorruption` (§6.5: truncation at 20 offsets, flipped bytes in each region, a future version, a corrupt file through the store → reason + rebuild); a valid checksum with out-of-bounds records is refused; round trip |
-| `ConfigTests.swift` | `testConfigTolerance` (§7.3: malformed files and bad keys → defaults + a problem, bytes and mtime untouched), key semantics and `exclude` classification, `~` expansion, the default scope equals §6.1's, `SEEK_HOME` locations (§3), theme and launch templates |
+| `ConfigTests.swift` | `testConfigTolerance` (§7.3: malformed files and bad keys → defaults + a problem, bytes and mtime untouched), key semantics and `exclude` classification, `~` expansion, the default scope equals §6.1's, `SEEK_HOME` locations (§3), launch templates, `theme` ignored as an unknown key |
 | `FrecencyTests.swift` | `testFrecencyTolerance` (§7.2: malformed and mode-000 files → empty + a problem, left as they were), atomic round trip dropping vanished paths, half-life and bonus arithmetic from the §5.6 formulas, the learned-candidate rule, bounds |
 | `AppCatalogTests.swift` | `testCatalogEnumeratesFakeBundles` (§7.1) on fake bundles it writes: display name ≠ file name, localised by `.strings` and `.loctable`, nested, too deep, inside a bundle, no Info.plist, broken plist |
 | `SeekAPITests/SeekAPITests.swift` | §4 JSON: round trip; JSON without `scope`, `tier`, `modified` decodes, and values without them encode exactly as before |
@@ -236,7 +236,7 @@ to `$SEEK_HOME/seek.log` (§8.11).
 | `PreviewTests.swift` | §8.14 from the layout file and PNG: pane frame right of the 760 pt list, panel width with and without the pane, file/folder/app text lines, the thumbnail's size and centre pixel (fixture colour) with a margin pixel that is not; live panel: holding ↓ requests one thumbnail, a 1 s thumbnail delays neither a move nor a query, no thumbnail for a dataless file, the cache, ⌘Y persisted in `state.json` and tolerant; one real Quick Look thumbnail of a generated PNG (skips with a printed reason if the service returns nothing) |
 | `ActionMenuTests.swift` | §8.18: the action list per kind, the filter, the default and resolved argv templates, single-pass substitution, hostile paths through a real `Process` (`/usr/bin/touch` in a temp dir), program resolution; through a quiet panel: the menu's keys, Esc / ⌘K closing only the menu, ↩ recording exactly as a plain ↩, every file action's recorded plan, Open With ▸, Search in Folder as Tab, folder and app actions; `--ctl` cmd-k / filter / dry-run argv / activate over a socket |
 | `DragTests.swift` | §8.19 seams without a drag session: file URL on a private named pasteboard, focus loss ignored during a drag, drop records and hides, cancel stays, the table's data source and the preview image share the seam |
-| `ThemeTests.swift` | §8.20–8.21: `testRowDateFormatter`; dates, running dot, tier marks and title frames from the layout file; the live running provider; the Tokyo Night table and roles; `testContrast` (prints each excluded pair's ratio); `testNoViewHardCodesAColour` with a red self-test; pixels of highlight, menu card, menu selection, dot and mark in both themes × both appearances; the menu's layout; Menlo everywhere (`testMonospacedFontLaysOutEverywhere`). `--render` draws in sRGB whatever display is attached, so the translucent `system` colours blend the same on every machine |
+| `PaletteTests.swift` | §8.20–8.21: `testRowDateFormatter`; dates, running dot, tier marks and title frames from the layout file; the live running provider; token roles; `testContrast` (prints each excluded pair's ratio); `testNoViewHardCodesAColour` with a red self-test; pixels of highlight, menu card, menu selection, dot and mark in both appearances; a render state's `theme` ignored; the menu's layout; Menlo everywhere (`testMonospacedFontLaysOutEverywhere`). `--render` draws in sRGB whatever display is attached, so the translucent `system` colours blend the same on every machine |
 | `CentringTests.swift` | §8.2: the panel's screen frame is centred on the injected visible frame with the pane on, off, with zero rows, on an offset screen and after ⌘Y both ways; results changing never change its x or width; a 1,000 pt screen gives 760 pt without the pane |
 | `FolderScopeTests.swift` | §8.15 through the controller on the fixture engine (which honours `scope`): Tab on a folder lists it and typing searches inside only, deeper Tab, Shift-Tab and empty-field Backspace pop, Tab on a file → its folder, on an app → nothing, hiding clears; `key tab` / `shift-tab` / `backspace` over the socket; the chip's text, tooltip, frame and placeholder; §8.16 the "Recent" label only for an empty unscoped box with history |
 | `RobustnessTests.swift` | `StateFileRobustnessTests`: seeded mutations of `history.json` and `state.json` (byte flips, deletions, insertions, truncation, random bytes) → no crash; undecodable → nothing plus a "malformed" problem; the file left byte-identical |
@@ -253,7 +253,7 @@ Seek --render panel --state '<json>' --out panel.png [--layout panel.json]
 `--state` (every key optional):
 `{"query":"e","selected":2,"appearance":"dark","font":"Menlo","status":{"state":"scanning","fileCount":1234,"unreadableRoots":["/Users/me/Documents"]},"problems":["config …: invalid value for maxResults"],"preview":false,"scopes":["~/Documents/Papers"],"recent":["Safari","notes.md"]}`
 — `preview` defaults to on (the app's default); `scopes` are entered in order (outermost first);
-`theme` (`"system"` / `"tokyo-night"`), `running` (bundle ids shown as running), `tiers` (`{"Safari":"typo"}`),
+`running` (bundle ids shown as running), `tiers` (`{"Safari":"typo"}`),
 `now` (seconds since 1970 for row dates; default the fixture's reference time) and `menu`
 (`{"filter":"copy","selected":1,"openWith":false}` opens the ⌘K menu on the selected row) are optional
 too. `screen` is the visible frame (`{"x","y","width","height"}`, Cocoa points) the panel is centred on
@@ -275,7 +275,7 @@ view's frame, absent with no selection; animations are off, so it is the final f
 imageWidth, imageHeight, isThumbnail}, `name`, `details` and `children` as {frame, lines}), `scope`
 (the chip: frame, text, path, tooltip, depth), `recentLabel` (frame, text), `field.placeholder`,
 `menu` (frame, header, filter, depth, selected, items with frames), per row `titleFrame`, `kindFrame`,
-`date`/`dateFrame`, `running`/`runningFrame`, `tierMark`/`tierMarkFrame`; `theme` and `tokens` (every
+`date`/`dateFrame`, `running`/`runningFrame`, `tierMark`/`tierMarkFrame`; `tokens` (every
 token resolved); `texts` (every visible text element: name, text, frame, font family, line height,
 intrinsic width); `window` (the panel's frame on the screen) and `screen` (the visible frame it was centred on), `colors` (text, secondaryText, selection, selectedText resolved in the rendered appearance;
 `backgroundSample` read from the PNG).
@@ -474,12 +474,10 @@ Keep `tail -f ~/Library/Application\ Support/Seek/seek.log` open in a terminal.
     preview picture into a Finder window (it copies there). Start a drag and press `Esc` / drop it back
     on the panel: the panel stays open. Drag an app row into the Dock or a Finder window. A single
     click still selects and a double-click opens.
-17. **Row details and themes (§8.20, §8.21).** Running apps have a dot left of their icon, which
+17. **Row details and font (§8.20, §8.21).** Running apps have a dot left of their icon, which
     appears and disappears as you launch and quit them while the panel is open. Files show `3h`,
     `2d`, `Nov 2026` at the right. Misspell a paper's author (swap two letters): its row shows a small dot on
-    the icon's corner; `<author> et al <year>` shows a short dash on partial matches. Set `"theme":
-    "tokyo-night"` and `"font": "Menlo"`, quit and reopen: the panel is dark in light mode
-    too, slightly see-through, every text in Menlo (field, rows, chip, preview, card, footer) with
-    nothing cut off. Judge: whether the muted grey (`#7a7f9a`, 4.3:1) and the placeholder are
-    readable enough, the dot and mark sizes, and the translucency.
+    the icon's corner; `<author> et al <year>` shows a short dash on partial matches. Set
+    `"font": "Menlo"`, quit and reopen: every text is in Menlo (field, rows, chip, preview, card,
+    footer) with nothing cut off. Judge: the dot and mark sizes in light and dark mode.
 

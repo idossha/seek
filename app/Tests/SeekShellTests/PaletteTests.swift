@@ -1,15 +1,15 @@
-// Theming (docs/ARCHITECTURE.md §8.21) and the row adornments (§8.20), plus a monospaced font
-// everywhere: the token table, WCAG contrast of every text token on every surface it is drawn on,
-// a source-reading guard that no view names a colour, and renders in both themes and both system
+// The palette (docs/ARCHITECTURE.md §8.21) and the row adornments (§8.20), plus a monospaced font
+// everywhere: the token table's roles, WCAG contrast of every text token on every surface it is
+// drawn on, a source-reading guard that no view names a colour, and renders in both system
 // appearances read back as numbers (layout file) and pixels (PNG).
 //
-// Where the numbers come from: the Tokyo Night hex values are the palette quoted in the §8.21 rule
-//; the contrast formula is WCAG 2.x relative luminance (W3C, "contrast ratio"),
+// Where the numbers come from: the contrast formula is WCAG 2.x relative luminance (W3C, "contrast ratio"),
 // computed here independently of the app; expected pixel colours are the tokens the layout file
 // reports, composited by this file where a token is translucent; row dates are `RowDate` on the
 // fixture's fixed ages against `FixtureEngine.referenceNow`, cross-checked by literal strings for
 // the unit test. Nothing is ordered onto a screen. Reproduce:
-// `swift test --package-path app --filter "ThemeTests|AdornmentTests|FontLayoutTests|NoHardCodedColourTests"`. 2026-12-14.
+// `swift test --package-path app --filter "PaletteTokenTests|PaletteRenderTests|AdornmentTests|FontLayoutTests|NoHardCodedColourTests"`.
+// 2026-12-14 (themes withdrawn: one system palette).
 
 import AppKit
 import SeekAPI
@@ -40,29 +40,14 @@ enum WCAG {
     }
 }
 
-final class ThemeTokenTests: XCTestCase {
-    func testTokyoNightIsTheContractPalette() {
-        let expected: [Token: String] = [
-            .surface: "#1A1B26", .raisedSurface: "#24273A", .separator: "#2A2B3D", .text: "#E1E3E4",
-            .secondaryText: "#7A7F9A", .placeholder: "#494D64", .accent: "#8AADF4", .accentForeground: "#1A1B26",
-            .selection: "#8AADF4", .running: "#A6DA95", .tierMark: "#EED49F",
-        ]
-        let theme = Theme(name: .tokyoNight)
-        XCTAssertEqual(Set(expected.keys), Set(Token.allCases), "every token has a Tokyo Night value")
-        for (token, hex) in expected { XCTAssertEqual(Renderer.hex(theme[token]), hex, token.rawValue) }
-        XCTAssertEqual(theme.appearance?.name, .darkAqua)
-        XCTAssertEqual(Theme(named: "tokyo-night"), theme)
-        XCTAssertEqual(Theme(named: "solarized").name, .system, "an unknown name is system")
-        XCTAssertEqual(Theme(named: nil).name, .system)
-    }
-
+final class PaletteTokenTests: XCTestCase {
     func testEveryTokenHasARole() {
         XCTAssertEqual(Set(Token.allCases.filter { $0.role == .text }), [.text, .secondaryText, .placeholder, .accentForeground])
         XCTAssertEqual(Set(Token.allCases.filter { $0.role == .nonText }), [.separator, .running, .tierMark])
     }
 
     /// Every text token against every surface it is drawn on meets 4.5:1, every mark 3:1, in both
-    /// themes and both system appearances — except the pairs listed in `exclusions`, each named with
+    /// system appearances — except the pairs listed in `exclusions`, each named with
     /// its reason. Translucent tokens are composited over what they are drawn on first.
     func testContrast() {
         // (foreground, what it is drawn on, minimum). `raised` means raisedSurface over surface (the
@@ -76,33 +61,27 @@ final class ThemeTokenTests: XCTestCase {
             ("selectedSecondary", nil, .selection, 4.5),
             ("running", .running, .surface, 3), ("tierMark", .tierMark, .surface, 3),
         ]
-        // Deliberate exclusions, by theme and pair. Each is a value the theme or Apple chose.
+        // Deliberate exclusions, by pair. Each is a value Apple chose.
         let exclusions: [String: String] = [
             // Apple's own label greys and accent pairing, kept so `system` is the look Seek always had.
-            "system/secondaryText/surface": "Apple's secondaryLabelColor (50 % label) over the window grey",
-            "system/secondaryText/raised": "Apple's secondaryLabelColor over the chip/menu tint",
-            "system/placeholder/surface": "Apple's placeholderTextColor",
-            "system/placeholder/raised": "Apple's placeholderTextColor",
-            "system/accentForeground/selection": "white on the user's accent colour is macOS's own selection pairing",
-            "system/selectedSecondary/selection": "macOS's selection pairing at 78 %",
-            // The Tokyo Night palette, quoted exactly in §8.21.
-            "tokyo-night/secondaryText/surface": "the palette's muted #7a7f9a on #1a1b26 (4.3:1)",
-            "tokyo-night/secondaryText/raised": "the palette's muted #7a7f9a on #24273a",
-            "tokyo-night/placeholder/surface": "the palette's placeholder #494d64 is meant to recede",
-            "tokyo-night/placeholder/raised": "the palette's placeholder #494d64 is meant to recede",
+            "secondaryText/surface": "Apple's secondaryLabelColor (50 % label) over the window grey",
+            "secondaryText/raised": "Apple's secondaryLabelColor over the chip/menu tint",
+            "placeholder/surface": "Apple's placeholderTextColor",
+            "placeholder/raised": "Apple's placeholderTextColor",
+            "accentForeground/selection": "white on the user's accent colour is macOS's own selection pairing",
+            "selectedSecondary/selection": "macOS's selection pairing at 78 %",
         ]
         var used = Set<String>()
         var checked = 0
-        for name in Theme.Name.allCases {
-            let theme = Theme(name: name)
+        do {
             for appearanceName in [NSAppearance.Name.aqua, .darkAqua] {
-                let appearance = theme.appearance ?? NSAppearance(named: appearanceName)!
-                let surface = Array(WCAG.rgba(theme[.surface], in: appearance).prefix(3))
-                let raised = WCAG.over(WCAG.rgba(theme[.raisedSurface], in: appearance), surface)
-                let selection = WCAG.over(WCAG.rgba(theme[.selection], in: appearance), surface)
+                let appearance = NSAppearance(named: appearanceName)!
+                let surface = Array(WCAG.rgba(Palette[.surface], in: appearance).prefix(3))
+                let raised = WCAG.over(WCAG.rgba(Palette[.raisedSurface], in: appearance), surface)
+                let selection = WCAG.over(WCAG.rgba(Palette[.selection], in: appearance), surface)
                 for (label, token, ground, minimum) in pairs {
-                    let key = "\(name.rawValue)/\(label)/\(ground)"
-                    let fgColor = token.map { theme[$0] } ?? theme.selectedSecondary
+                    let key = "\(label)/\(ground)"
+                    let fgColor = token.map { Palette[$0] } ?? Palette.selectedSecondary
                     let bg = ground == .surface ? surface : ground == .raised ? raised : selection
                     let ratio = WCAG.ratio(WCAG.over(WCAG.rgba(fgColor, in: appearance), bg), bg)
                     if exclusions[key] != nil {
@@ -140,7 +119,7 @@ final class NoHardCodedColourTests: XCTestCase {
             XCTAssertEqual(Self.hardCodedColours(in: planted).count, 1, planted)
         }
         for fine in ["var color: NSColor? { didSet {} }", "panel.backgroundColor = .clear", "// NSColor.red in a comment",
-                     "func emphasised(color: NSColor) -> X", "label.textColor = theme[.text]"] {
+                     "func emphasised(color: NSColor) -> X", "label.textColor = Palette[.text]"] {
             XCTAssertEqual(Self.hardCodedColours(in: fine), [], fine)
         }
     }
@@ -156,7 +135,7 @@ final class NoHardCodedColourTests: XCTestCase {
             "Preview.swift": ["    public static let color = NSColor(srgbRed: 0.2, green: 0.6, blue: 0.4, alpha: 1)"],
         ]
         var offenders: [String] = []
-        for file in files where file != "Theme.swift" {
+        for file in files where file != "Palette.swift" {
             let source = try String(contentsOf: dir.appendingPathComponent(file), encoding: .utf8)
             for line in Self.hardCodedColours(in: source) where !(allowed[file]?.contains(line) ?? false) {
                 offenders.append("\(file): \(line.trimmingCharacters(in: .whitespaces))")
@@ -172,7 +151,7 @@ class RenderTestCase: XCTestCase {
 
     override func setUp() async throws {
         NSApplication.shared.setActivationPolicy(.prohibited)
-        dir = FileManager.default.temporaryDirectory.appendingPathComponent("seek-theme-\(UUID().uuidString)")
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("seek-palette-\(UUID().uuidString)")
     }
 
     override func tearDown() async throws { try? FileManager.default.removeItem(at: dir) }
@@ -288,63 +267,56 @@ final class AdornmentTests: RenderTestCase {
     }
 }
 
-final class ThemeRenderTests: RenderTestCase {
-    /// Each surface, in both themes and both system appearances: tokens reported, and pixels equal to
-    /// them — the selection highlight, the menu card and its selected item, the running dot, the
-    /// typo mark — with Tokyo Night dark whatever the system appearance.
-    func testSurfacesInBothThemes() async throws {
-        var tokyoBackgrounds: [String] = []
-        for theme in ["system", "tokyo-night"] {
-            for appearance in ["light", "dark"] {
-                let note = "\(theme)/\(appearance)"
-                let (l, rep) = try await render("""
-                    {"query":"a","selected":1,"preview":false,"appearance":"\(appearance)","theme":"\(theme)",
-                     "running":["com.apple.Safari"],"tiers":{"Safari":"typo","PolyGlyph":"partial"},"menu":{"selected":1}}
-                    """)
-                XCTAssertEqual(l.theme, theme)
-                XCTAssertEqual(Set(l.tokens.keys), Set(Token.allCases.map(\.rawValue)), note)
-                XCTAssertEqual(l.colors.selection, l.tokens["selection"], note)
-                XCTAssertEqual(l.colors.text, l.tokens["text"], note)
-                let tokens = l.tokens.mapValues(rgba)
+final class PaletteRenderTests: RenderTestCase {
+    /// Each surface in both system appearances: tokens reported, and pixels equal to them — the
+    /// selection highlight, the menu card and its selected item, the running dot, the typo mark.
+    func testSurfacesInBothAppearances() async throws {
+        var backgrounds: [String] = []
+        for appearance in ["light", "dark"] {
+            let note = appearance
+            let (l, rep) = try await render("""
+                {"query":"a","selected":1,"preview":false,"appearance":"\(appearance)",
+                 "running":["com.apple.Safari"],"tiers":{"Safari":"typo","PolyGlyph":"partial"},"menu":{"selected":1}}
+                """)
+            XCTAssertEqual(Set(l.tokens.keys), Set(Token.allCases.map(\.rawValue)), note)
+            XCTAssertEqual(l.colors.selection, l.tokens["selection"], note)
+            XCTAssertEqual(l.colors.text, l.tokens["text"], note)
+            let tokens = l.tokens.mapValues(rgba)
 
-                // The highlight on row 1, just left of the menu card that covers the row's right part.
-                let menu = try XCTUnwrap(l.menu, note)
-                let row1 = l.rows[1].frame
-                assertColour(pixel(rep, l, x: menu.frame.x - 10, y: row1.y + row1.height / 2), tokens["selection"]!, note + " highlight")
+            // The highlight on row 1, just left of the menu card that covers the row's right part.
+            let menu = try XCTUnwrap(l.menu, note)
+            let row1 = l.rows[1].frame
+            assertColour(pixel(rep, l, x: menu.frame.x - 10, y: row1.y + row1.height / 2), tokens["selection"]!, note + " highlight")
 
-                // The menu card: raised over surface (opaque), its selected item the selection colour.
-                XCTAssertEqual(menu.items.map(\.title), ["Open", "Reveal in Finder", "Copy Bundle Identifier", "Copy Path"], note)
-                XCTAssertEqual(menu.selected, 1)
-                let card = WCAG.over(tokens["raisedSurface"]!, Array(tokens["surface"]!.prefix(3)))
-                let headerRule = menu.frame.y + ActionMenuView.headerHeight
-                assertColour(pixel(rep, l, x: menu.frame.x + menu.frame.width - 10, y: headerRule - 4), card, tolerance: 3, note + " menu card")
-                let item = menu.items[1].frame
-                assertColour(pixel(rep, l, x: item.x + item.width - 6, y: item.y + item.height / 2), tokens["selection"]!, note + " menu selection")
+            // The menu card: raised over surface (opaque), its selected item the selection colour.
+            XCTAssertEqual(menu.items.map(\.title), ["Open", "Reveal in Finder", "Copy Bundle Identifier", "Copy Path"], note)
+            XCTAssertEqual(menu.selected, 1)
+            let card = WCAG.over(tokens["raisedSurface"]!, Array(tokens["surface"]!.prefix(3)))
+            let headerRule = menu.frame.y + ActionMenuView.headerHeight
+            assertColour(pixel(rep, l, x: menu.frame.x + menu.frame.width - 10, y: headerRule - 4), card, tolerance: 3, note + " menu card")
+            let item = menu.items[1].frame
+            assertColour(pixel(rep, l, x: item.x + item.width - 6, y: item.y + item.height / 2), tokens["selection"]!, note + " menu selection")
 
-                // The running dot on Safari (row 0, not selected) and its typo mark, in their tokens.
-                let safari = l.rows[0]
-                XCTAssertEqual(safari.title, "Safari")
-                let dot = try XCTUnwrap(safari.runningFrame)
-                assertColour(pixel(rep, l, x: dot.x + dot.width / 2, y: dot.y + dot.height / 2),
-                             WCAG.over(tokens["running"]!, Array(rgba(l.colors.backgroundSample).prefix(3))), tolerance: 4, note + " running dot")
-                let mark = try XCTUnwrap(safari.tierMarkFrame)
-                assertColour(pixel(rep, l, x: mark.x + mark.width / 2, y: mark.y + mark.height / 2),
-                             WCAG.over(tokens["tierMark"]!, Array(rgba(l.colors.backgroundSample).prefix(3))), tolerance: 4, note + " typo mark")
-
-                if theme == "tokyo-night" {
-                    tokyoBackgrounds.append(l.colors.backgroundSample)
-                    // Slightly translucent over the blur: within 6 % of #1a1b26 per channel.
-                    assertColour(rgba(l.colors.backgroundSample), rgba("#1A1B26"), tolerance: 16, note + " surface")
-                }
-            }
+            // The running dot on Safari (row 0, not selected) and its typo mark, in their tokens.
+            let safari = l.rows[0]
+            XCTAssertEqual(safari.title, "Safari")
+            let dot = try XCTUnwrap(safari.runningFrame)
+            assertColour(pixel(rep, l, x: dot.x + dot.width / 2, y: dot.y + dot.height / 2),
+                         WCAG.over(tokens["running"]!, Array(rgba(l.colors.backgroundSample).prefix(3))), tolerance: 4, note + " running dot")
+            let mark = try XCTUnwrap(safari.tierMarkFrame)
+            assertColour(pixel(rep, l, x: mark.x + mark.width / 2, y: mark.y + mark.height / 2),
+                         WCAG.over(tokens["tierMark"]!, Array(rgba(l.colors.backgroundSample).prefix(3))), tolerance: 4, note + " typo mark")
+            backgrounds.append(l.colors.backgroundSample)
         }
-        XCTAssertEqual(tokyoBackgrounds.count, 2)
-        XCTAssertEqual(tokyoBackgrounds.first, tokyoBackgrounds.last, "Tokyo Night is dark whatever the system appearance")
+        XCTAssertNotEqual(backgrounds.first, backgrounds.last, "the panel follows the system appearance")
     }
 
-    func testUnknownThemeRendersSystem() async throws {
-        let (l, _) = try await render(#"{"query":"a","theme":"solarized"}"#)
-        XCTAssertEqual(l.theme, "system")
+    /// A render state written while themes existed still renders: `theme` is ignored (§8.21).
+    func testThemeInARenderStateIsIgnored() async throws {
+        let (withTheme, _) = try await render(#"{"query":"a","preview":false,"theme":"tokyo-night"}"#)
+        let (plain, _) = try await render(#"{"query":"a","preview":false}"#)
+        XCTAssertEqual(withTheme.tokens, plain.tokens)
+        XCTAssertEqual(withTheme.colors.backgroundSample, plain.colors.backgroundSample)
     }
 
     /// The menu's layout: right of the list, under the field, the panel grown to hold it, the filter

@@ -26,8 +26,6 @@ public enum Renderer {
         /// §8.2: the visible frame of the screen the panel is summoned on (Cocoa points, bottom-left
         /// origin); absent is `defaultScreen`.
         public var screen: Rect?
-        /// §8.21: `system` (default) or `tokyo-night`; an unknown name renders `system`.
-        public var theme: String?
         /// §8.20: bundle identifiers the running-app provider reports as running.
         public var running: [String]?
         /// §8.20: the clock row dates are relative to, seconds since 1970; absent is `FixtureEngine.referenceNow`.
@@ -124,8 +122,7 @@ public enum Renderer {
         public var recentLabel: Footer?
         /// §8.18: the action menu, absent when closed.
         public var menu: Menu?
-        /// §8.21: the theme rendered and every token resolved in the panel's effective appearance.
-        public var theme: String
+        /// §8.21: every token resolved in the panel's appearance.
         public var tokens: [String: String]
         /// Every visible text element: its frame, font family and the font's line height, and the
         /// width its text needs (`intrinsicWidth`) — for "no clipped baselines" with any font.
@@ -256,17 +253,14 @@ public enum Renderer {
                                    tiers: state.tiers ?? [:])
         let controller = SearchController(engine: engine, opener: RecordingOpener(
             file: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("seek-render-unused.jsonl")))
-        let theme = Theme(named: state.theme)
         let now = state.now.map { Date(timeIntervalSince1970: $0) } ?? FixtureEngine.referenceNow
         let panelController = PanelController(
             controller: controller, fontFamily: state.font, quiet: true, loadIcons: false,
             previewSource: FixturePreviewSource(), previewRestDelay: 0, previewOn: state.preview ?? true,
-            screenFrame: { state.screen?.rect ?? defaultScreen }, theme: theme,
+            screenFrame: { state.screen?.rect ?? defaultScreen },
             runningApps: FixtureRunningApps(Set(state.running ?? [])), now: { now })
         let dark = state.appearance == "dark"
-        let system = NSAppearance(named: dark ? .darkAqua : .aqua) ?? NSAppearance.currentDrawing()
-        // §8.21: a theme with its own appearance (Tokyo Night is dark) ignores the system's.
-        let appearance = theme.appearance ?? system
+        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua) ?? NSAppearance.currentDrawing()
         panelController.panel.appearance = appearance
         // Blend in sRGB whatever display is attached: a window draws in its screen's profile, and a
         // translucent colour composited under a monitor's own tone curve lands a few steps away from the
@@ -384,16 +378,16 @@ public enum Renderer {
             highlight: pc.highlight.isHidden ? nil : Frame(table.convert(pc.highlight.frame, to: root)),
             footer: pc.footer.isHidden ? nil : .init(frame: Frame(pc.footer.frame), text: pc.footer.stringValue),
             colors: .init(
-                text: hex(pc.theme[.text]), secondaryText: hex(pc.theme[.secondaryText]), selection: hex(pc.theme[.selection]),
-                selectedText: hex(pc.theme[.accentForeground]), backgroundSample: sample),
+                text: hex(Palette[.text]), secondaryText: hex(Palette[.secondaryText]), selection: hex(Palette[.selection]),
+                selectedText: hex(Palette[.accentForeground]), backgroundSample: sample),
             previewOn: pc.previewOn, preview: pc.preview.isHidden ? nil : previewLayout(pc),
             scope: pc.chip.isHidden ? nil : .init(
                 frame: Frame(pc.chip.frame), text: pc.chip.label.stringValue,
                 path: DisplayText.abbreviate(pc.controller.scope ?? ""), tooltip: pc.chip.toolTip ?? "",
                 depth: pc.controller.scopes.count),
             recentLabel: pc.recentLabel.isHidden ? nil : .init(frame: Frame(pc.recentLabel.frame), text: pc.recentLabel.stringValue),
-            menu: menu, theme: pc.theme.name.rawValue,
-            tokens: Dictionary(uniqueKeysWithValues: Token.allCases.map { ($0.rawValue, hex(pc.theme[$0])) }),
+            menu: menu,
+            tokens: Dictionary(uniqueKeysWithValues: Token.allCases.map { ($0.rawValue, hex(Palette[$0])) }),
             texts: texts)
     }
 

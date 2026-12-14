@@ -20,8 +20,6 @@ public struct Config: Sendable, Equatable {
     public var maxResults: Int
     /// Font family for the panel; nil is the system font.
     public var font: String?
-    /// The panel's colour theme, one of `themes` (§8.21); an unknown name is `system` plus a problem.
-    public var theme: String
     /// §8.18: argv templates for Open in Terminal and Open in Editor. Each element has `{dir}` and
     /// `{file}` substituted on its own and is never joined into a shell string. nil is the shell's
     /// default (Ghostty when installed, else Terminal.app / the system opener).
@@ -32,18 +30,15 @@ public struct Config: Sendable, Equatable {
 
     public static let defaultHotkey = "option+space"
     public static let defaultMaxResults = 50
-    public static let defaultTheme = "system"
-    public static let themes = ["system", "tokyo-night"]
 
     public init(hotkey: String = Config.defaultHotkey, roots: [String]? = nil, exclude: [String] = [],
-                maxResults: Int = Config.defaultMaxResults, font: String? = nil, theme: String = Config.defaultTheme,
+                maxResults: Int = Config.defaultMaxResults, font: String? = nil,
                 terminal: [String]? = nil, editor: [String]? = nil, problem: String? = nil) {
         self.hotkey = hotkey
         self.roots = roots
         self.exclude = exclude
         self.maxResults = maxResults
         self.font = font
-        self.theme = theme
         self.terminal = terminal
         self.editor = editor
         self.problem = problem
@@ -92,9 +87,6 @@ public struct Config: Sendable, Equatable {
         }
         if let v = dict["font"] {
             if let s = v as? String { c.font = s.isEmpty ? nil : s } else if !(v is NSNull) { bad.append("font") }
-        }
-        if let v = dict["theme"] {
-            if let s = v as? String, Config.themes.contains(s) { c.theme = s } else { bad.append("theme") }
         }
         for key in ["terminal", "editor"] {
             guard let v = dict[key] else { continue }

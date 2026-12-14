@@ -185,7 +185,6 @@ final class PreviewPane: FlippedView {
     let icons: IconCache?
     let fonts: Fonts
     let restDelay: TimeInterval
-    let theme: Theme
 
     private(set) var hit: SearchHit?
     private(set) var detailLines: [String] = []
@@ -198,9 +197,7 @@ final class PreviewPane: FlippedView {
     private var cancelThumbnail: (() -> Void)?
     private var cache = LRU<NSImage>(capacity: 24)
 
-    init(source: PreviewSource, engine: SearchEngine, icons: IconCache?, fonts: Fonts, restDelay: TimeInterval,
-         theme: Theme = Theme(name: .system)) {
-        self.theme = theme
+    init(source: PreviewSource, engine: SearchEngine, icons: IconCache?, fonts: Fonts, restDelay: TimeInterval) {
         self.source = source
         self.engine = engine
         self.icons = icons
@@ -210,14 +207,14 @@ final class PreviewPane: FlippedView {
         image.imageScaling = .scaleProportionallyUpOrDown
         addSubview(image)
         name.font = fonts.bold(PanelMetrics.titleFontSize)
-        name.textColor = theme[.text]
+        name.textColor = Palette[.text]
         name.maximumNumberOfLines = 2
         name.lineBreakMode = .byCharWrapping  // `Author_Year_Title.pdf` has no spaces to wrap at
         name.cell?.truncatesLastVisibleLine = true
         name.cell?.wraps = true
         for label in [details, children] {
             label.font = fonts.regular(PanelMetrics.detailFontSize)
-            label.textColor = theme[.secondaryText]
+            label.textColor = Palette[.secondaryText]
             label.lineBreakMode = .byTruncatingMiddle
             label.cell?.wraps = false
             label.maximumNumberOfLines = 0

@@ -114,7 +114,6 @@ open it again).
 | `exclude` | `[]` | added to the built-in exclusions: a path (`"~/scratch"`), a folder name (`"build"`), or a path ending (`"vendor/cache"`) |
 | `maxResults` | `50` | hits per query (1–1000) |
 | `font` | system font | a font family name, e.g. `"Menlo"`, `"SF Mono"` |
-| `theme` | `"system"` | `"system"` (follows light/dark) or `"tokyo-night"` (always dark, slightly see-through) |
 | `terminal` | see below | what **Open in Terminal** runs |
 | `editor` | see below | what **Open in Editor** runs |
 
@@ -123,8 +122,7 @@ open it again).
   "hotkey": "option+space",
   "exclude": ["~/scratch", "build"],
   "maxResults": 50,
-  "font": "Menlo",
-  "theme": "tokyo-night"
+  "font": "Menlo"
 }
 ```
 

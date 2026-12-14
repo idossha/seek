@@ -19,7 +19,6 @@ final class ActionMenuView: FlippedView {
     private(set) var titles: [String] = []
     private(set) var selected: Int?
     var fonts = Fonts(family: nil)
-    var theme = Theme(name: .system) { didSet { needsDisplay = true } }
     var onClick: ((Int) -> Void)?
 
     override init(frame: NSRect) {
@@ -38,9 +37,9 @@ final class ActionMenuView: FlippedView {
         let prompt = menu.depth > 1 ? "Open With — type to filter" : "Type to filter actions"
         header.stringValue = empty ? prompt : menu.filter
         header.font = fonts.regular(PanelMetrics.titleFontSize)
-        header.textColor = empty ? theme[.placeholder] : theme[.text]
-        rule.color = theme[.separator]
-        selection.color = theme[.selection]
+        header.textColor = empty ? Palette[.placeholder] : Palette[.text]
+        rule.color = Palette[.separator]
+        selection.color = Palette[.selection]
         while labels.count < max(titles.count, 1) {
             let label = NSTextField(labelWithString: "")
             label.lineBreakMode = .byTruncatingMiddle
@@ -52,10 +51,10 @@ final class ActionMenuView: FlippedView {
             label.font = fonts.regular(PanelMetrics.titleFontSize)
             if titles.isEmpty && i == 0 {
                 label.stringValue = "No matching actions"
-                label.textColor = theme[.secondaryText]
+                label.textColor = Palette[.secondaryText]
             } else if i < titles.count {
                 label.stringValue = titles[i]
-                label.textColor = i == selected ? theme[.accentForeground] : theme[.text]
+                label.textColor = i == selected ? Palette[.accentForeground] : Palette[.text]
             }
         }
         needsLayout = true
@@ -65,11 +64,11 @@ final class ActionMenuView: FlippedView {
     override func draw(_ dirtyRect: NSRect) {
         // The raised card is opaque: the surface first (the list must not show through), then the raise.
         let card = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 8, yRadius: 8)
-        theme[.surface].setFill()
+        Palette[.surface].setFill()
         card.fill()
-        theme[.raisedSurface].setFill()
+        Palette[.raisedSurface].setFill()
         card.fill()
-        theme[.separator].setStroke()
+        Palette[.separator].setStroke()
         card.lineWidth = 1
         card.stroke()
     }

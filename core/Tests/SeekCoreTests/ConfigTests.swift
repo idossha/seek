@@ -87,18 +87,29 @@ final class ConfigTests: XCTestCase {
         XCTAssertTrue(SeekPaths.frecency(environment: [:]).path.hasSuffix("/Library/Application Support/Seek/frecency.json"))
     }
 
-    /// §7.3, §8.18, §8.21: `theme`, `terminal` and `editor`. A known theme and well-formed templates
-    /// are taken as written; an unknown theme or a malformed template takes its default and is named.
-    func testThemeAndLaunchTemplates() {
+    /// §7.3, §8.21: `theme` was withdrawn (2026-12-14) and is now an unknown key like any other —
+    /// ignored, no problem, every other key read as written. A file written while themes existed
+    /// keeps working without a message the owner can do nothing about.
+    func testThemeIsAnUnknownKey() {
+        for value in [#""tokyo-night""#, #""system""#, #""solarized""#, "3", "null"] {
+            let c = Config.parse(Data(#"{"theme": \#(value), "maxResults": 7, "font": "Menlo"}"#.utf8))
+            XCTAssertNil(c.problem, value)
+            XCTAssertEqual(c, Config(maxResults: 7, font: "Menlo"), value)
+        }
+        let unknown = Config.parse(Data(#"{"colour": "blue", "maxResults": 7, "font": "Menlo"}"#.utf8))
+        XCTAssertEqual(unknown, Config(maxResults: 7, font: "Menlo"), "the same as any other unknown key")
+    }
+
+    /// §7.3, §8.18: `terminal` and `editor`. Well-formed templates are taken as written; a malformed
+    /// template takes its default and is named.
+    func testLaunchTemplates() {
         let ok = Config.parse(Data(#"""
-            {"theme": "tokyo-night", "terminal": ["/usr/bin/open", "-a", "WezTerm", "{dir}"],
+            {"terminal": ["/usr/bin/open", "-a", "WezTerm", "{dir}"],
              "editor": ["/opt/homebrew/bin/code", "--goto", "{file}"]}
             """#.utf8))
         XCTAssertNil(ok.problem)
-        XCTAssertEqual(ok.theme, "tokyo-night")
         XCTAssertEqual(ok.terminal, ["/usr/bin/open", "-a", "WezTerm", "{dir}"])
         XCTAssertEqual(ok.editor, ["/opt/homebrew/bin/code", "--goto", "{file}"])
-        XCTAssertEqual(Config().theme, "system")
         XCTAssertNil(Config().terminal)
 
         let nulls = Config.parse(Data(#"{"terminal": null, "editor": null}"#.utf8))
@@ -106,7 +117,6 @@ final class ConfigTests: XCTestCase {
         XCTAssertNil(nulls.terminal)
 
         for (json, key) in [
-            (#"{"theme": "solarized"}"#, "theme"), (#"{"theme": 3}"#, "theme"),
             (#"{"terminal": "open -a Terminal {dir}"}"#, "terminal"),  // a shell string, not an argv
             (#"{"terminal": []}"#, "terminal"),
             (#"{"terminal": ["/usr/bin/open", "-a", "Terminal"]}"#, "terminal"),  // no placeholder
@@ -116,7 +126,6 @@ final class ConfigTests: XCTestCase {
         ] {
             let c = Config.parse(Data(json.utf8))
             XCTAssertTrue(c.problem?.contains(key) ?? false, json)
-            XCTAssertEqual(c.theme, "system", json)
             XCTAssertNil(c.terminal, json)
             XCTAssertNil(c.editor, json)
         }

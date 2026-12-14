@@ -18,7 +18,7 @@ func defaultConfigText(home: String = NSHomeDirectory()) -> String {
     let roots = Scope.defaults(home: home).roots.map { $0.hasPrefix(home + "/") ? "~" + $0.dropFirst(home.count) : $0 }
     let object: [String: Any] = [
         "hotkey": Config.defaultHotkey, "maxResults": Config.defaultMaxResults, "font": NSNull(),
-        "theme": Config.defaultTheme, "terminal": NSNull(), "editor": NSNull(),
+        "terminal": NSNull(), "editor": NSNull(),
         "roots": roots, "exclude": [String](),
     ]
     let data = (try? JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])) ?? Data("{}".utf8)
@@ -32,7 +32,6 @@ var settings = ShellSettings.fromEnvironment(environment)
 settings.hotkey = config.hotkey
 settings.fontFamily = config.font
 settings.maxResults = config.maxResults
-settings.theme = config.theme
 settings.terminal = config.terminal
 settings.editor = config.editor
 settings.defaultConfig = defaultConfigText()

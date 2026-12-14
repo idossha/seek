@@ -62,7 +62,7 @@ public final class Shell: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel = PanelController(controller: controller, fontFamily: settings.fontFamily, quiet: settings.quiet,
                                 // The fixture engine's paths are fictional: Quick Look and lstat stay off them.
                                 previewSource: fixture ? FixturePreviewSource() : QuickLookPreviewSource(),
-                                stateFile: settings.stateFile, theme: Theme(named: settings.theme),
+                                stateFile: settings.stateFile,
                                 runningApps: WorkspaceRunningApps())
         super.init()
         menu.delegate = self

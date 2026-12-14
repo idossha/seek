@@ -123,8 +123,6 @@ public struct ShellSettings {
     public var fontFamily: String?
     /// `SearchQuery.limit` the panel asks for (config `maxResults`).
     public var maxResults: Int
-    /// §8.21: config `theme`, already validated by the core (`system` or `tokyo-night`).
-    public var theme: String = "system"
     /// §8.18: config `terminal` / `editor` argv templates; nil is the default (`LaunchTemplates`).
     public var terminal: [String]?
     public var editor: [String]?

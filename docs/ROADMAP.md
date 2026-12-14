@@ -62,11 +62,12 @@ how the pane, chip and label look on a real display (owner's checklist items 11�
 **Final beta pass (2026-12-14).** The panel is centred on the screen under the pointer at its
 current width, which follows ⌘Y alone (§8.2, §8.14); ⌘K action menu with Open With, terminal and
 editor argv templates (Ghostty defaults) and copy variants (§8.18); drag a row or the preview out as a
-file (§8.19); running-app dot, relative dates and tier marks on rows (§8.20); a token-table palette
-with `system` and `tokyo-night` themes, contrast-tested, and any font family including monospaced
-(§8.21). Proved hidden by `CentringTests`, `ActionMenuTests`, `DragTests`, `ThemeTests`,
-`testThemeAndLaunchTemplates` and `scripts/e2e-engine.sh`. Not proved: the real drag gesture, a real
-Ghostty/Terminal/editor launch and the theme's colours by eye (owner's checklist items 15–17).
+file (§8.19); running-app dot, relative dates and tier marks on rows (§8.20); a token-table palette,
+contrast-tested, and any font family including monospaced (§8.21; the `tokyo-night` theme shipped in
+this pass was withdrawn the same day — one system palette, no `theme` key). Proved hidden by
+`CentringTests`, `ActionMenuTests`, `DragTests`, `PaletteTests.swift`, `testLaunchTemplates` and
+`scripts/e2e-engine.sh`. Not proved: the real drag gesture, a real Ghostty/Terminal/editor launch and
+the dot and mark sizes by eye (owner's checklist items 15–17).
 
 **Testing suite (2026-12-14).** Personal fixtures and examples replaced by one invented vocabulary;
 a declarative relevance evaluation (`RelevanceTests`, `seek-cli eval`, private `--real` cases);
