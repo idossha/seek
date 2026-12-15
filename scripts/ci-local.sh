@@ -30,6 +30,8 @@ job_guards() {
   # The website's sample index and engine answers come from `seek-cli`; this Mac job is where Swift
   # can regenerate them, so a matcher change that moves an answer fails here, not only on the site.
   "$ROOT/website/scripts/export-sample.sh" --check || return 1
+  # The website's mark is derived from the app icon's source (§8.23).
+  "$ROOT/scripts/icon.sh" --check || return 1
   # The import wall is a test (core may not import AppKit, §2); it is run here as a guard too.
   swift test --package-path "$ROOT/core" --filter ImportWallTests 2>&1 | grep -E "Executed|error" | tail -1
   return "${PIPESTATUS[0]}"

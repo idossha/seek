@@ -89,7 +89,7 @@ kbd {
 }
 .wordmark { color: var(--ink); font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 0.5rem; }
 .wordmark:hover { text-decoration: none; }
-.wordmark svg { width: 20px; height: 20px; }
+.wordmark img { width: 22px; height: 22px; display: block; }
 .top nav { display: flex; gap: 1.5rem; }
 .top nav a { color: var(--ink-2); }
 .top nav a:hover { color: var(--ink); }

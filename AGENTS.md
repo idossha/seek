@@ -82,7 +82,8 @@ npm run preview` serves it on port 4173; `npm test` runs the unit tests, the bui
 browser tests (`scripts/ci-local.sh website` is the CI job). Never hand-edit `website/data/product.json`,
 `website/public/data/sample.json`, `website/tests/fixtures/engine-top.json` or `website/public/shots/`:
 `node website/scripts/extract.mjs`, `website/scripts/export-sample.sh` and `website/scripts/shots.sh`
-write them. A demo-matcher change must keep `tests/unit/agreement.test.ts` green against the engine.
+write them. The mark has one source, `app/Resources/icon.svg` (§8.23): `scripts/icon.sh`
+writes `website/public/mark.svg` from it and `scripts/bundle.sh` builds the app icon from it. A demo-matcher change must keep `tests/unit/agreement.test.ts` green against the engine.
 
 ## Gotchas that still bite
 

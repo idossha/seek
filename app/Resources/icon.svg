@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Seek">
+  <!-- Seek's mark (docs/ARCHITECTURE.md §8.23): a typed letter and the text caret after it. The one
+       source for the app icon (scripts/icon.sh), the README and the website's mark. Built from arcs
+       and a rectangle, never a font glyph. Tile: the macOS icon grid's 824 pt square, radius 185. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B57A7"/>
+      <stop offset="1" stop-color="#16306A"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#tile)"/>
+  <path d="M538.1 338.9A110 110 0 1 0 448 512A110 110 0 1 1 357.9 685.1" fill="none" stroke="#F5F7FA" stroke-width="84" stroke-linecap="round"/>
+  <rect x="672" y="226" width="56" height="572" rx="28" fill="#FFB224"/>
+</svg>

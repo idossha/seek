@@ -1,7 +1,9 @@
+<script setup lang="ts">
+import { withBase } from 'vitepress'
+</script>
+
 <template>
-  <!-- the menu-bar item's glyph: a magnifying glass (README "First launch") -->
-  <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-    <circle cx="8.5" cy="8.5" r="5.5" />
-    <path d="M12.6 12.6 17 17" />
-  </svg>
+  <!-- Seek's mark: a typed letter and the caret after it. public/mark.svg is written by
+       scripts/icon.sh from app/Resources/icon.svg, the same source as the app icon. -->
+  <img :src="withBase('/mark.svg')" alt="" width="22" height="22" />
 </template>

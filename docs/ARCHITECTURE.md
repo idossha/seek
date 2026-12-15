@@ -643,6 +643,29 @@ Rules:
     recorded and nothing is touched. Excluded: one-keystroke trash, permanent delete, and trashing
     apps (an app's removal has its own uninstall story). Pinned by `TrashTests` and
     `scripts/e2e-engine.sh`; the one real `recycle` is on the owner's smoke checklist (docs/TESTING.md).
+23. **One identity: a typed letter and the caret after it** (2026-12-14). Seek's mark is an `S`
+    followed by a text caret on a blue tile — what the box looks like one keystroke in. Its one
+    source is `app/Resources/icon.svg`, on the macOS icon grid (1024 canvas, 824 tile, radius 185).
+    The letter is two arcs of radius 110 with an 84-wide round-capped stroke and the caret a 56-wide
+    bar taller than the letter; neither is a font glyph, so no typeface's licence applies and no
+    font needs to be installed to render it. The scheme has four colours and each has one job:
+
+    | Name | Value | Job |
+    |---|---|---|
+    | Azure | `#2B57A7` | the tile, top of its vertical gradient |
+    | Deep | `#16306A` | the tile, bottom |
+    | Paper | `#F5F7FA` | the letter |
+    | Signal | `#FFB224` | the caret, and nothing else |
+
+    Signal is always on the tile (7.0:1 against Deep, 3.9:1 against Azure) and is never a text or link colour: on white
+    it is under 2:1. Derived, never edited by hand: `scripts/bundle.sh` builds
+    `Contents/Resources/Seek.icns` through `scripts/icon.sh --icns` (`scripts/icon.swift` renders
+    each size with AppKit, offscreen, and exits 1 unless a corner is transparent and the tile, the
+    letter and the caret hold these colours); `scripts/icon.sh` writes `website/public/mark.svg`,
+    the same drawing cropped to the tile, and `--check` fails the guards job when it is stale.
+    `README.md` shows the source itself. The scheme stops at the mark: the panel keeps the system
+    palette (§8.21), the menu-bar item keeps the system's magnifying-glass symbol, which follows
+    the menu bar's own appearance, and the website keeps its measured text and link colours.
 
 ---
 
@@ -892,7 +915,7 @@ for the same branch or PR cancels the older one. No job reads a secret, signs, r
 
 | Job | The sentence it proves |
 |---|---|
-| `guards` | The tree names no real account, address, signing team or (locally) denylisted term (`website/` sources included); every repository path cited in `AGENTS.md`, `README.md` and `docs/*.md` exists; `SeekAPI.swift` did not change without this file and `docs/DECISIONS.md`; `core/` imports no AppKit; the website's sample index and engine answers are current. Each guard first proves it can fail (`--self-test`). |
+| `guards` | The tree names no real account, address, signing team or (locally) denylisted term (`website/` sources included); every repository path cited in `AGENTS.md`, `README.md` and `docs/*.md` exists; `SeekAPI.swift` did not change without this file and `docs/DECISIONS.md`; `core/` imports no AppKit; the website's sample index and engine answers are current, and its mark is the one the icon source gives (§8.23). Each guard first proves it can fail (`--self-test`). |
 | `core-fast` | The unit, property and relevance tests of the engine pass (`scripts/test.sh fast`). |
 | `core-slow` | The engine's integration tests pass: real temp-tree walks, FSEvents, the snapshot round trip, index equivalence, the fuzzers, and the CLI as a process. |
 | `app-offscreen` | The shell's tests pass against offscreen renders and the fixture engine, and the two hidden end-to-end scripts pass on a debug bundle. Skips, with the printed reason, only when the session has no window server. |

@@ -5,7 +5,8 @@
 # Signing: SEEK_SIGN_IDENTITY (or CSC_NAME) names a codesigning identity; without one, or with "-",
 # the bundle is signed ad hoc, and TCC grants (Full Disk Access, folder access) are keyed to the
 # cdhash, so they are lost on every rebuild. No network timestamp is requested, so signing works
-# offline. The version is the repository's VERSION file. seek-cli ships inside the bundle at
+# offline. The version is the repository's VERSION file; the icon is rendered from
+# app/Resources/icon.svg by scripts/icon.sh. seek-cli ships inside the bundle at
 # Contents/MacOS/seek-cli, signed with the same identity.
 set -euo pipefail
 
@@ -26,6 +27,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BINARY" "$APP/Contents/MacOS/Seek"
 cp "$CLI" "$APP/Contents/MacOS/seek-cli"
+# The app icon is built from its one source, app/Resources/icon.svg (§8.23); it is not committed.
+"$ROOT/scripts/icon.sh" --icns "$APP/Contents/Resources/Seek.icns"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -36,6 +39,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Seek</string>
   <key>CFBundleIdentifier</key><string>dev.seek.Seek</string>
   <key>CFBundleExecutable</key><string>Seek</string>
+  <key>CFBundleIconFile</key><string>Seek</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION%%-*}</string>

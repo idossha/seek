@@ -818,3 +818,23 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   for, and not reversible); a manual-only deploy (the published site would trail the manual it is
   built from); gating the deploy on the macOS CI jobs (hosted macOS runners queue for a quarter of
   an hour or are cancelled, and the site's own build already fails on stale data or a dead link).
+
+## 2026-12-14 — an identity: the letter S and a caret, in four colours (§8.23)
+
+- **Decision**: Seek's mark is a geometric `S` and an amber text caret on a blue tile, with one
+  source (`app/Resources/icon.svg`) for the app icon, the README and the website's mark; the app
+  bundle gets `Seek.icns`, built by `scripts/bundle.sh`, and the README opens with the mark. — the
+  owner asked for a professional design scheme, shown in the macOS icon and the GitHub README; the
+  app had no icon (Finder and the Full Disk Access list showed the generic one). Why this mark: a
+  magnifying glass is what every search tool uses and says nothing about Seek, while a letter with
+  the caret still after it is the product's own claim, that a little typing is enough. Why arcs and
+  not a font's `S`: the system font's licence does not cover logos, and a path renders the same
+  everywhere. Why amber for the caret alone: one warm colour against the blue makes the caret the
+  thing remembered, and keeping it off text avoids its low contrast on white [measured: 7.0:1 on
+  Deep, 3.9:1 on Azure, 1.8:1 on white, WCAG relative luminance]. Why the icon is built, not committed: one source,
+  and the renderer checks its own pixels (`scripts/icon.swift`). Rejected: recolouring the panel to
+  the scheme (the owner removed themes on 2026-12-14, §8.21); a custom menu-bar glyph (the system
+  symbol already adapts to the menu bar, and the owner did not ask); committing the `.icns` (a
+  second copy that drifts from the SVG); a third-party SVG rasteriser (§14: AppKit reads SVG itself).
+  The README becomes a landing card of under 50 lines, since the published manual now holds the
+  key, config and troubleshooting detail it used to repeat.
