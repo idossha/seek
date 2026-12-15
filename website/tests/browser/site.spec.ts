@@ -171,12 +171,12 @@ for (const scheme of ['light', 'dark'] as const) {
     const report: string[] = []
     for (const [url, selector] of [
       ['/', '.lede'],
-      ['/', '.home-main section > p.lead'],
-      ['/', '.figure .bar'],
-      ['/docs/search/type-less', '.article p'],
-      ['/docs/search/type-less', '.page-section'],
-      ['/docs/search/type-less', '.sidebar h2'],
-      ['/docs/search/type-less', '.shot figcaption'],
+      ['/', '.demo-note'],
+      ['/', '.features p'],
+      ['/', '.get p.lead'],
+      ['/docs/search', '.article p'],
+      ['/docs/search', '.sidebar li a'],
+      ['/docs/search', '.shot figcaption'],
     ] as const) {
       await page.goto(url)
       const [fg, bg] = await page.locator(selector).first().evaluate((el) => {
@@ -198,7 +198,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('a crawl of every page requests nothing off localhost and finds no dead internal link', async ({ page, baseURL }) => {
-  // 27 pages at well under a second each; 60 s means a page hung
+  // 8 pages at well under a second each; 60 s means a page hung
   test.setTimeout(60_000)
   const external: string[] = []
   const errors: string[] = []
@@ -229,7 +229,8 @@ test('a crawl of every page requests nothing off localhost and finds no dead int
     }
   }
   console.log(`crawl: ${seen.size} pages, ${external.length} external requests, ${dead.length} dead links`)
-  expect(seen.size).toBeGreaterThanOrEqual(26)
+  // the landing page and the seven manual pages the sidebar names
+  expect(seen.size).toBe(8)
   expect(external).toEqual([])
   expect(dead).toEqual([])
   expect(errors).toEqual([])
@@ -263,9 +264,6 @@ test('usable without a pointer, with a visible focus on every stop', async ({ pa
   await expect(rows(page).first().locator('.title')).toHaveText(answer('vsc')[0].title)
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('status')).toContainText('Visual Studio Code')
-  // the key map answers focus as well as hover
-  await page.getByRole('button', { name: '⌘Y', exact: true }).focus()
-  await expect(page.locator('#keymap-does')).toContainText(product.keys.find((k: { keys: string }) => k.keys === '⌘Y').does)
 })
 
 test('prefers-reduced-motion stops the selection slide', async ({ browser }) => {

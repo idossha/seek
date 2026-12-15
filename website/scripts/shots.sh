@@ -37,9 +37,7 @@ shot() { # name, state JSON (without appearance)
 }
 
 shot results  '{"query":"reef","preview":false}'
-shot typo     '{"query":"reef","preview":false,"selected":2,"tiers":{"'"$PAPER"'":"typo"}}'
 shot scope    '{"scopes":["~/Documents/Papers"],"preview":false}'
-shot preview  '{"query":"reef","selected":1,"preview":true}'
 shot menu     '{"query":"reef","selected":1,"preview":false,"menu":{}}'
 shot trash    '{"query":"reef","selected":1,"preview":false,"menu":{"trash":true}}'
 shot recents  '{"recent":["Safari","'"$PAPER"'","Papers","PolyGlyph"],"preview":false}'

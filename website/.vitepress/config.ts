@@ -19,12 +19,8 @@ export interface SidebarItem {
   text: string
   link: string
 }
-export interface SidebarGroup {
-  text: string
-  items: SidebarItem[]
-}
 export interface SiteTheme {
-  sidebar: SidebarGroup[]
+  sidebar: SidebarItem[]
 }
 
 /** Width and height of a PNG in pixels from its IHDR chunk; renders are 2x, so the page declares half. */
@@ -98,61 +94,13 @@ export default defineConfigWithTheme<SiteTheme>({
     // Hand-maintained, and guarded: theme/pages.data.ts fails the build for a page no entry links
     // to, and for an entry with no page. Adding a page means adding its line here, in one commit.
     sidebar: [
-      {
-        text: 'Start',
-        items: [
-          { text: 'Build and install', link: '/docs/start/install' },
-          { text: 'First run and permissions', link: '/docs/start/first-run' },
-          { text: 'Make it your ⌘Space', link: '/docs/start/command-space' },
-        ],
-      },
-      {
-        text: 'Search',
-        items: [
-          { text: 'Type less', link: '/docs/search/type-less' },
-          { text: 'Fix a typo without retyping', link: '/docs/search/typos' },
-          { text: 'Search inside a folder', link: '/docs/search/folder' },
-          { text: 'Reopen a past search', link: '/docs/search/history' },
-        ],
-      },
-      {
-        text: 'Act',
-        items: [
-          { text: 'Open, reveal, copy', link: '/docs/act/open' },
-          { text: 'The action menu', link: '/docs/act/menu' },
-          { text: 'Open a folder in your terminal or editor', link: '/docs/act/terminal' },
-          { text: 'Drag a result out', link: '/docs/act/drag' },
-          { text: 'Move to Trash', link: '/docs/act/trash' },
-          { text: 'Preview a file', link: '/docs/act/preview' },
-        ],
-      },
-      {
-        text: 'Tune',
-        items: [
-          { text: 'The config file', link: '/docs/tune/config' },
-          { text: 'Leave folders out', link: '/docs/tune/exclude' },
-          { text: 'Change the hotkey', link: '/docs/tune/hotkey' },
-          { text: 'Change the font', link: '/docs/tune/font' },
-          { text: 'Bring your history from another launcher', link: '/docs/tune/import' },
-        ],
-      },
-      {
-        text: 'Understand',
-        items: [
-          { text: 'How ranking works', link: '/docs/understand/ranking' },
-          { text: 'What gets indexed', link: '/docs/understand/indexed' },
-          { text: 'Privacy', link: '/docs/understand/privacy' },
-          { text: 'Speed and how it is measured', link: '/docs/understand/speed' },
-        ],
-      },
-      {
-        text: 'Fix',
-        items: [
-          { text: 'It does not find a file', link: '/docs/fix/not-found' },
-          { text: 'The hotkey does nothing', link: '/docs/fix/hotkey' },
-          { text: 'seek-cli doctor', link: '/docs/fix/doctor' },
-        ],
-      },
+      { text: 'Install', link: '/docs/install' },
+      { text: 'Search', link: '/docs/search' },
+      { text: 'Actions', link: '/docs/actions' },
+      { text: 'Settings', link: '/docs/settings' },
+      { text: 'How it works', link: '/docs/how-it-works' },
+      { text: 'Privacy', link: '/docs/privacy' },
+      { text: 'Troubleshooting', link: '/docs/troubleshooting' },
     ],
   },
 })

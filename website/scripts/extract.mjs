@@ -5,7 +5,7 @@
  * Source of truth: app/Sources/SeekShell/Keys.swift (`KeyMap.action`, the panel's key table, §8.4),
  * app/Sources/SeekShell/Actions.swift (`ActionList`, the ⌘K menu per kind, §8.18) and
  * core/Sources/SeekCore/Config.swift (`Config.parse`, the config keys and defaults, §7.3).
- * Output: website/data/product.json, committed, imported by the landing page's key map and by the
+ * Output: website/data/product.json, committed, imported by the landing page and by the
  * manual's tables. Never edit it by hand; change the source or the descriptions below and re-run.
  *
  *   node scripts/extract.mjs           write data/product.json

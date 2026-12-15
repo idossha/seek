@@ -14,7 +14,7 @@ const route = (url: string) => url.replace(/(?:index)?\.html$/, '').replace(/\/$
 
 export default createContentLoader('docs/**/*.md', {
   transform(raw): number {
-    const linked = new Set(config.themeConfig!.sidebar.flatMap((g) => g.items.map((i) => i.link)))
+    const linked = new Set(config.themeConfig!.sidebar.map((i) => i.link))
     const present = new Set(raw.map((p) => route(p.url)))
     const problems = [
       ...[...present].filter((u) => !linked.has(u)).map((u) => `  page with no sidebar entry: ${u}`),

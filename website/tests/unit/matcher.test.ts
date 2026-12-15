@@ -1,9 +1,9 @@
 /**
- * The demo matcher's rules that the landing page's exhibits show (docs/ARCHITECTURE.md §3, §5).
+ * The demo matcher's rules that the landing page's demo shows (docs/ARCHITECTURE.md §3, §5).
  *
  * What: folding (§3), token order (§5.1), the typo tier and its order (§5.3), the short-token rule
  * (§5.10), and learning from an opened item (§5.6) — each on rows of the shipped sample, the way the
- * exhibits use them. Where the expectations come from: the contract's sentences and the §12 cases
+ * demo uses them. Where the expectations come from: the contract's sentences and the §12 cases
  * (G1–G5, K-2-cold, K-2), not this matcher's output; the engine's own answers on the same sample are
  * tests/unit/agreement.test.ts. Reproduce: cd website && node --test tests/unit/matcher.test.ts.
  * 2026-12-14.

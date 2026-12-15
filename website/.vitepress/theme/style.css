@@ -95,44 +95,28 @@ kbd {
 .top nav a:hover { color: var(--ink); }
 
 .home-main { max-width: var(--wide); margin: 0 auto; padding: 0 1.5rem 4rem; }
-.hero { padding: 3.5rem 0 1rem; }
+.hero { padding: 3.5rem 0 1rem; text-align: center; }
 .hero h1 {
   font-size: clamp(2rem, 4.6vw, 3.1rem);
   line-height: 1.08;
   letter-spacing: -0.028em;
   font-weight: 650;
-  margin: 0 0 1rem;
-  max-width: 17ch;
+  margin: 0 auto 1rem;
+  max-width: 20ch;
 }
-.hero .lede { font-size: 1.2rem; color: var(--ink-2); margin: 0 0 2.5rem; max-width: 36rem; }
-
-.home-main section { margin-top: 5.5rem; }
-.home-main section > h2 {
-  font-size: 1.6rem;
-  letter-spacing: -0.02em;
-  font-weight: 650;
-  margin: 0 0 0.6rem;
-}
-.home-main section > p, .home-main section > ul { max-width: var(--measure); }
-.home-main section > p.lead { font-size: 1.1rem; color: var(--ink-2); margin-top: 0; }
+.hero .lede { font-size: 1.2rem; color: var(--ink-2); margin: 0 auto 2.5rem; max-width: 36rem; }
+.note { font-size: 0.9rem; color: var(--ink-2); max-width: var(--measure); }
 .home-main p strong, .article p strong { font-weight: 620; }
 
-.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2rem 0 1.5rem; max-width: var(--wide); }
-.kinds h3 { font-size: 1rem; margin: 0.6rem 0 0.2rem; }
-.kinds p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
-.kinds svg { width: 34px; height: 34px; }
-.nots { color: var(--ink-2); max-width: var(--measure); }
-.nots s { text-decoration-thickness: 1px; }
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; margin: 5rem auto 0; max-width: 56rem; }
+.features h2 { font-size: 1.1rem; letter-spacing: -0.01em; font-weight: 650; margin: 0 0 0.3rem; }
+.features p { margin: 0 0 0.5rem; color: var(--ink-2); font-size: 0.97rem; }
+.features a { font-size: 0.93rem; }
 
-.exhibits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem; margin-top: 2rem; }
-
-.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 2rem; margin: 2rem 0; }
-.figure .n { font-size: 1.9rem; letter-spacing: -0.02em; font-weight: 620; font-variant-numeric: tabular-nums; }
-.figure .n small { font-size: 1rem; font-weight: 500; color: var(--ink-2); margin-left: 0.15rem; }
-.figure .what { font-size: 0.92rem; }
-.figure .bar { font-size: 0.85rem; color: var(--ink-2); }
-.note { font-size: 0.9rem; color: var(--ink-2); max-width: var(--measure); }
-
+.get { margin: 5rem auto 0; max-width: 56rem; }
+.get h2 { font-size: 1.6rem; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 0.6rem; }
+.get p { max-width: var(--measure); }
+.get p.lead { font-size: 1.1rem; color: var(--ink-2); margin-top: 0; }
 .get pre { background: var(--field); padding: 0.9rem 1.1rem; border-radius: 10px; overflow-x: auto; max-width: var(--measure); }
 .get code { background: none; padding: 0; }
 
@@ -150,7 +134,7 @@ kbd {
 }
 
 @media (max-width: 760px) {
-  .kinds, .figures, .exhibits { grid-template-columns: minmax(0, 1fr); }
+  .features { grid-template-columns: minmax(0, 1fr); margin-top: 3.5rem; }
   .hero { padding-top: 1.5rem; }
 }
 
@@ -167,7 +151,6 @@ kbd {
   font-size: 0.9rem;
 }
 .sidebar .wordmark { margin-bottom: 1.6rem; }
-.sidebar h2 { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); margin: 1.3rem 0 0.35rem; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .sidebar li a { display: block; padding: 0.22rem 0.5rem; margin-left: -0.5rem; border-radius: 6px; color: var(--ink); }
 .sidebar li a:hover { background: var(--field); text-decoration: none; }
@@ -176,7 +159,6 @@ kbd {
 .docs-main { padding: 3rem 2.5rem 5rem; }
 .article { max-width: var(--measure); }
 .article h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.022em; font-weight: 650; margin: 0 0 1.4rem; }
-.page-section { display: block; font-size: 0.95rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); margin-bottom: 0.35rem; }
 .article h2 { font-size: 1.2rem; letter-spacing: -0.01em; margin: 2.2rem 0 0.5rem; }
 .article ul, .article ol { padding-left: 1.3rem; }
 .article li { margin: 0.25rem 0; }

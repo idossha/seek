@@ -788,3 +788,19 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   native dependency for a few hundred kilobytes of PNG); web fonts (the system font is the panel's
   own, and nothing may load from another host); analytics and a cookie banner. Publishing is a
   manual-only workflow (`.github/workflows/pages.yml`), not enabled while the repository is private.
+
+## 2026-12-14 — the website is one short landing page and a seven-page manual
+
+- **Decision**: the landing page keeps the working panel, four example searches, three claims
+  (forgiving, fast, private) each with one link, and the install command; the manual is seven pages
+  in a flat sidebar (Install, Search, Actions, Settings, How it works, Privacy, Troubleshooting),
+  one per job, with the former task pages as their sections. — the owner saw the first version and
+  asked for a simpler site: six landing sections and 25 pages in six groups made a reader scroll and
+  click to learn what three sentences say. Removed with it: the four small exhibits, the key map,
+  the pipeline diagram and the speed chart (the manual's tables carry the same facts from
+  `website/data/product.json`), and the two screenshots that needed a caption admitting they were
+  staged by the harness (the typo dot and the preview pane). This narrows the previous entry's
+  "short task-named pages"; everything else there stands. The headless crawl now expects exactly
+  eight pages. Rejected: keeping the 25 pages and only shortening the landing page (a sidebar of 25
+  links is the larger half of the clutter); one single manual page (no link target per job, and the
+  speed table and config table push the install steps off the first screen).
