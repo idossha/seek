@@ -665,8 +665,14 @@ Rules:
     these colours); `scripts/icon.sh` writes `website/public/mark.svg`, the same drawing cropped to
     the tile, and `--check` fails the guards job when it is stale. `README.md` shows the source
     itself. The scheme stops at the mark: the panel keeps the system palette (§8.21), the menu-bar
-    item keeps the system's magnifying-glass symbol, which follows the menu bar's own appearance,
-    and the website keeps its measured text and link colours.
+    item keeps the system's magnifying-glass symbol, which follows the menu bar's own appearance.
+    The website wears the scheme: Crimson for links and the demo's selection (a lighter red of the
+    same hue, `#FF8F97`, for links on the dark page), the tile's gradient as the desk the demo
+    panel sits on, and neutrals warmed toward Paper; its body and secondary text still meet 4.5:1
+    in both appearances, measured by its browser tests. The website's demo shows a file's preview
+    with a stand-in thumbnail drawn from the name (the sample's files have no contents) once the
+    selection rests 0.15 s, and lets a row or the preview drag out onto a drop target (§8.14,
+    §8.19).
 
 ---
 

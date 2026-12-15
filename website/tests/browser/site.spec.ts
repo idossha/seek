@@ -11,7 +11,7 @@
  * sources), and WCAG 2.2's contrast formula. Reproduce: cd website && npm run build && npx playwright test.
  * 2026-12-14.
  */
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'))
@@ -35,6 +35,21 @@ async function openDemo(page: Page, query?: string) {
 async function search(page: Page, query: string) {
   await field(page).fill(query)
   await expect(rows(page).first()).toBeVisible()
+}
+/**
+ * An HTML5 drag with the real mouse: press, a few small moves to start the drag, then to the target.
+ * The target is found after the drag starts, since the dock only exists during one.
+ */
+async function drag(page: Page, from: Locator, to: () => Locator) {
+  const a = (await from.boundingBox())!
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(a.x + a.width / 2 + 6, a.y + a.height / 2 + 6, { steps: 4 })
+  const target = to()
+  await expect(target).toBeVisible()
+  const b = (await target.boundingBox())!
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 })
+  await page.mouse.up()
 }
 /** The UTF-16 offsets of the bold characters of row `i`'s title, read back from the DOM. */
 const boldOffsets = (page: Page, i: number) =>
@@ -153,6 +168,71 @@ test.describe('the demo panel', () => {
     await field(page).press('ArrowUp')
     await expect(field(page)).toHaveValue('brask 2025')
   })
+
+  test('a file’s thumbnail waits for the selection to rest 0.15 s, then shows the file’s kind (§8.14)', async ({ page }) => {
+    await openDemo(page, 'screenshot 2024')
+    const pane = page.getByTestId('pane-image')
+    await expect(pane.locator('svg[data-art=shot]')).toBeVisible()
+    // a burst of moves, each well inside the rest delay, leaves the kind icon up: nothing was asked for
+    for (let i = 0; i < 4; i += 1) {
+      await field(page).press('ArrowDown')
+      expect(await pane.locator('.thumb').count(), `move ${i}`).toBe(0)
+    }
+    await expect(pane.locator('svg[data-art=shot]')).toBeVisible()
+    for (const [q, art] of [['fig1 phosphorus', 'figure'], ['seabirds feedback', 'page']] as const) {
+      await search(page, q)
+      await expect(pane.locator(`svg[data-art=${art}]`), q).toBeVisible()
+    }
+    // folders and apps keep their icon
+    await search(page, 'reference library')
+    await page.waitForTimeout(300)
+    await expect(pane.locator('.thumb')).toHaveCount(0)
+  })
+
+  test('a row drags out: a drop records the open and hides, a cancel leaves the panel as it was (§8.19)', async ({ page }) => {
+    await openDemo(page, 'brask 2025')
+    const paper = answer('brask 2025').find((h) => h.title.startsWith('Brask_2025'))!
+    const titles = await rows(page).locator('.title').allTextContents()
+    const at = titles.indexOf(paper.title)
+    expect(at).toBeGreaterThan(0)
+    // a drag that ends outside the drop target is a cancel
+    await drag(page, rows(page).nth(at), () => page.locator('.hero h1'))
+    await expect(field(page)).toHaveValue('brask 2025')
+    await expect(page.getByTestId('dock')).toHaveCount(0)
+    await expect(page.getByTestId('drop')).not.toContainText(paper.title)
+    // the dock appears at the window's foot during a drag, so the target is in view without scrolling
+    await drag(page, rows(page).nth(at), () => page.getByTestId('dock'))
+    await expect(page.getByTestId('status')).toContainText(`Dropped “${paper.title}”`)
+    await expect(page.getByTestId('drop')).toContainText(paper.title)
+    await expect(field(page), 'a drop hides: the box is cleared').toHaveValue('')
+    // recorded as ↩ is: first under that search now, and the search is in history
+    await search(page, 'brask 2025')
+    await expect(rows(page).first().locator('.title')).toHaveText(paper.title)
+    await field(page).fill('')
+    await field(page).press('ArrowUp')
+    await expect(field(page)).toHaveValue('brask 2025')
+    // the preview image drags out the same way
+    await search(page, 'screenshot 2024')
+    const shot = await rows(page).first().locator('.title').textContent()
+    await drag(page, page.getByTestId('pane-image'), () => page.getByTestId('dock'))
+    await expect(page.getByTestId('drop')).toContainText(shot!)
+  })
+})
+
+test('the site wears the mark’s colours: Crimson links and selection, the tile as the desk (§8.23)', async ({ page }) => {
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await openDemo(page, 'tavrin')
+    const style = (sel: string, prop: string) => page.locator(sel).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop)
+    expect(await style('[data-testid=highlight]', 'background-color'), scheme).toBe('rgb(163, 22, 33)')
+    const desk = await style('.desk', 'background-image')
+    expect(desk, scheme).toContain('linear-gradient')
+    if (scheme === 'light') {
+      expect(desk).toContain('rgb(163, 22, 33)')
+      expect(desk).toContain('rgb(92, 10, 18)')
+      expect(await style('.features a', 'color')).toBe('rgb(163, 22, 33)')
+    }
+  }
 })
 
 /** WCAG 2.2 relative luminance and contrast ratio, from sRGB components 0–255. */

@@ -35,6 +35,14 @@ const examples = [
   { q: 'dorrfeld', what: 'no accent needed' }, // §3
   { q: 'vsc', what: 'initials' }, // §5.2 word starts
 ]
+// What the panel does beyond ranking: each search lands on a row that shows it (§8.14 thumbnails,
+// §8.15 folder scope); dragging is said in words, since it needs the pointer (§8.19).
+const shows = [
+  { q: 'screenshot 2024', what: 'a thumbnail' },
+  { q: 'fig1 phosphorus', what: 'a figure' },
+  { q: 'seabirds feedback', what: 'a document' },
+  { q: 'reference library', what: 'then Tab into it' },
+]
 function tryQuery(q: string) {
   panel.value?.setQuery(q)
   panel.value?.focus()
@@ -63,10 +71,17 @@ const fmt = (n: number) => n.toLocaleString('en-GB')
     <DemoPanel ref="panel" :index="index" :count="count" />
     <p class="note demo-note">
       <template v-if="failed">The sample index did not load, so the panel above is empty.</template>
-      <template v-else>A working demo, in your browser, on {{ fmt(count || 3070) }} invented files, folders and apps.</template>
+      <template v-else>A working demo, in your browser, on {{ fmt(count || 3070) }} invented files, folders and apps. Its thumbnails are drawn from the name; the app asks Quick Look.</template>
     </p>
     <div class="examples" aria-label="Example searches">
+      <span class="group">Find</span>
       <button v-for="e in examples" :key="e.q" type="button" @click="tryQuery(e.q)">
+        <code>{{ e.q }}</code><span>{{ e.what }}</span>
+      </button>
+    </div>
+    <div class="examples" aria-label="Example previews">
+      <span class="group">See</span>
+      <button v-for="e in shows" :key="e.q" type="button" @click="tryQuery(e.q)">
         <code>{{ e.q }}</code><span>{{ e.what }}</span>
       </button>
     </div>
@@ -109,7 +124,8 @@ const fmt = (n: number) => n.toLocaleString('en-GB')
 
 <style scoped>
 .demo-note { text-align: center; margin: 1rem auto 0.6rem; }
-.examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 52rem; margin: 0 auto; }
+.examples { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; max-width: 56rem; margin: 0 auto 0.5rem; }
+.examples .group { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); min-width: 2.6rem; text-align: right; }
 .examples button {
   display: inline-flex;
   align-items: baseline;
@@ -123,6 +139,6 @@ const fmt = (n: number) => n.toLocaleString('en-GB')
   padding: 0.3rem 0.8rem;
   cursor: pointer;
 }
-.examples button:hover { border-color: var(--ink-2); }
+.examples button:hover { border-color: var(--accent); }
 .examples code { background: none; padding: 0; color: var(--ink); }
 </style>

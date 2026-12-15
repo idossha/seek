@@ -5,20 +5,26 @@
  * (§8.13), Tab scopes into a folder and ⇧Tab or ⌫ in an empty box leaves it (§8.15), ⌘K opens the
  * action menu (§8.18), ⌘Y the preview pane (§8.14), ⌘⌫ Move to Trash's confirmation (§8.22), ↑ in
  * an empty box recalls past searches (§8.17), and an empty box lists what you opened (§8.16).
- * Opening records the activation, so the matcher learns as the engine does (§5.6). Nothing is
+ * Opening records the activation, so the matcher learns as the engine does (§5.6). A file's preview
+ * shows a thumbnail once the selection rests 0.15 s (§8.14; drawn from the name by ThumbArt, where
+ * the app asks Quick Look), and a row or the preview drags out as a file (§8.19): a drop on the
+ * desk below records the activation and hides, a cancel leaves the panel as it was. Nothing is
  * opened, copied or moved: the footer says what the app would have done.
  */
 import { computed, nextTick, ref, shallowRef, watch, onMounted } from 'vue'
 import { Index, record, type Frecency, type Hit } from '../matcher.ts'
 import product from '../../../data/product.json'
-import { CLOCK, HOME, kindLabel, middle, nameOf, parentOf, rowDate, segments, tilde, typeOf } from '../panel-util.ts'
+import { CLOCK, HOME, artOf, kindLabel, middle, nameOf, parentOf, rowDate, segments, tilde, typeOf } from '../panel-util.ts'
 import KindIcon from './KindIcon.vue'
+import ThumbArt from './ThumbArt.vue'
 
 const props = defineProps<{ index: Index | null; count: number }>()
 
 const ROW = 40
 const VISIBLE = 9
 const MOVE_MS = 120
+/** §8.14: the selection rests this long before a thumbnail is asked for. */
+const REST_MS = 150
 
 const input = ref<HTMLInputElement | null>(null)
 const list = ref<HTMLElement | null>(null)
@@ -36,6 +42,11 @@ const history = ref<string[]>([])
 const recall = ref<{ cursor: number; draft: string } | null>(null)
 const snap = ref(false)
 let lastMove = 0
+const thumbFor = ref<string | null>(null)
+let restTimer: ReturnType<typeof setTimeout> | undefined
+const dropped = ref<Hit[]>([])
+const dragging = ref<Hit | null>(null)
+const over = ref(false)
 
 interface MenuItem { title: string; disabled?: boolean }
 interface Level { title?: string; items: MenuItem[] }
@@ -44,6 +55,13 @@ const menu = ref<{ levels: Level[]; filter: string; sel: number; hit: Hit } | nu
 const scope = computed(() => scopes.value[scopes.value.length - 1])
 const current = computed(() => hits.value[selected.value])
 const showPane = computed(() => previewOn.value && fits.value)
+const thumbShown = computed(() => !!current.value && thumbFor.value === current.value.item.path && !!artOf(current.value.item))
+// §8.14: holding ↓ asks for nothing; the thumbnail comes once the selection has rested
+watch(current, (h) => {
+  clearTimeout(restTimer)
+  thumbFor.value = null
+  if (h && artOf(h.item)) restTimer = setTimeout(() => (thumbFor.value = h.item.path), REST_MS)
+})
 const recentLabel = computed(() => !query.value.trim() && !scope.value && hits.value.length > 0)
 const placeholder = computed(() => (scope.value ? `Search in ${nameOf(scope.value)}` : 'Search apps, folders and files'))
 
@@ -271,6 +289,51 @@ function trash(h: Hit) {
   status.value = `Moved “${h.title}” to the Trash — in this demo nothing is moved.`
 }
 
+/**
+ * §8.19: the drag carries the file (its path as a file URL); the drag image is the row's icon and
+ * name. The page cannot hand the browser a real file, so a drop counts only on the desk below.
+ */
+function dragStart(e: DragEvent, h: Hit, from: HTMLElement | null) {
+  if (!e.dataTransfer) return
+  dragging.value = h
+  e.dataTransfer.effectAllowed = 'copy'
+  e.dataTransfer.setData('text/uri-list', `file://${encodeURI(h.item.path)}`)
+  e.dataTransfer.setData('text/plain', h.item.path)
+  const icon = from?.querySelector('.kind-icon, .thumb')
+  if (icon) {
+    const ghost = document.createElement('div')
+    ghost.className = 'seek-drag-ghost'
+    ghost.append(icon.cloneNode(true), Object.assign(document.createElement('span'), { textContent: h.title }))
+    document.body.append(ghost)
+    e.dataTransfer.setDragImage(ghost, 14, 14)
+    setTimeout(() => ghost.remove(), 0)
+  }
+}
+/** The drag's end decides (§8.19): a cancel leaves the panel shown, with the field focused again. */
+function dragEnd() {
+  dragging.value = null
+  over.value = false
+  input.value?.focus()
+}
+function onDrop(e: DragEvent) {
+  e.preventDefault()
+  const h = dragging.value
+  over.value = false
+  if (!h) return
+  dropped.value = [h, ...dropped.value.filter((x) => x.item.path !== h.item.path)].slice(0, 6)
+  // a drop records the activation as ↩ does (frecency and history, §8.6) and hides
+  record(fre, h.item.path, query.value, CLOCK)
+  remember()
+  status.value = `Dropped “${h.title}” on the desk — in this demo nothing is copied.`
+  hide(false)
+}
+function onDragOver(e: DragEvent) {
+  if (!dragging.value) return
+  e.preventDefault()
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
+  over.value = true
+}
+
 function onKey(e: KeyboardEvent) {
   const cmd = e.metaKey
   const ctrl = e.ctrlKey && !e.metaKey && !e.altKey
@@ -334,8 +397,8 @@ function toggleMenu() {
 }
 
 function clickRow(i: number) {
+  // the focus returns to the field on click or at the drag's end, so a press can still start a drag
   selected.value = i
-  input.value?.focus()
 }
 
 const listing = computed(() => {
@@ -395,8 +458,12 @@ defineExpose({ setQuery, focus: () => input.value?.focus() })
               role="option"
               :aria-selected="i === selected"
               :data-tier="h.tier"
-              @mousedown.prevent="clickRow(i)"
+              draggable="true"
+              @mousedown="clickRow(i)"
+              @click="input?.focus()"
               @dblclick="activate(h, 'Opened')"
+              @dragstart="dragStart($event, h, $event.currentTarget as HTMLElement)"
+              @dragend="dragEnd"
             >
               <span class="icon">
                 <KindIcon :item="h.item" :title="h.title" />
@@ -413,7 +480,17 @@ defineExpose({ setQuery, focus: () => input.value?.focus() })
           <div v-if="status" class="footer" role="status" data-testid="status">{{ status }}</div>
         </div>
         <aside v-if="showPane && current" class="pane" aria-label="Preview">
-          <div class="pane-icon"><KindIcon :item="current.item" :title="current.title" :size="96" /></div>
+          <div
+            class="pane-icon"
+            draggable="true"
+            title="Drag out as a file"
+            data-testid="pane-image"
+            @dragstart="dragStart($event, current, $event.currentTarget as HTMLElement)"
+            @dragend="dragEnd"
+          >
+            <ThumbArt v-if="thumbShown" :key="current.item.path" :item="current.item" class="fade" />
+            <KindIcon v-else :item="current.item" :title="current.title" :size="96" />
+          </div>
           <div class="pane-name">{{ current.title }}</div>
           <dl>
             <dt>Kind</dt><dd>{{ typeOf(current.item) }}</dd>
@@ -440,6 +517,34 @@ defineExpose({ setQuery, focus: () => input.value?.focus() })
         </div>
       </div>
     </div>
+    <div
+      class="drop"
+      :class="{ over, armed: !!dragging }"
+      data-testid="drop"
+      aria-label="Drop target: drag a row or the preview here"
+      @dragover="onDragOver"
+      @dragleave="over = false"
+      @drop="onDrop"
+    >
+      <template v-if="dropped.length === 0">
+        <span class="drop-hint">Drag a row or the preview here, as you would into Finder, Mail or a terminal</span>
+      </template>
+      <div v-for="d in dropped" v-else :key="d.item.path" class="dropped" :title="tilde(d.item.path)">
+        <ThumbArt v-if="artOf(d.item)" :item="d.item" class="mini" />
+        <KindIcon v-else :item="d.item" :title="d.title" :size="40" />
+        <span>{{ d.title }}</span>
+      </div>
+    </div>
+    <!-- while a drag is on, a drop target stays in view at the window's foot, wherever the page is scrolled -->
+    <div
+      v-if="dragging"
+      class="dock"
+      :class="{ over }"
+      data-testid="dock"
+      @dragover="onDragOver"
+      @dragleave="over = false"
+      @drop="onDrop"
+    >Drop “{{ dragging.title }}” here</div>
     <div class="controls">
       <button type="button" :aria-pressed="!!menu" @click="toggleMenu"><kbd>⌘K</kbd> Actions</button>
       <button type="button" :aria-pressed="showPane" :disabled="!fits" @click="togglePreview"><kbd>⌘Y</kbd> Preview</button>
@@ -526,7 +631,53 @@ defineExpose({ setQuery, focus: () => input.value?.focus() })
 .meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; color: var(--ink-2); line-height: 1.25; font-variant-numeric: tabular-nums; }
 .footer { border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-2); padding: 5px 18px; min-height: 26px; }
 .pane { width: 280px; flex: none; border-left: 1px solid var(--rule); padding: 16px 18px; font-size: 12px; height: calc(9 * 40px + 12px); overflow: hidden; }
-.pane-icon { display: flex; justify-content: center; padding: 6px 0 12px; }
+.pane-icon { display: flex; justify-content: center; align-items: center; padding: 6px 0 12px; min-height: 112px; cursor: grab; }
+.pane-icon :deep(.thumb) { max-height: 160px; width: auto; }
+.pane-icon :deep(.thumb.fade) { animation: fade-in 0.15s ease-out; }
+@keyframes fade-in { from { opacity: 0; } }
+.row[draggable='true'] { -webkit-user-drag: element; }
+.drop {
+  width: min(760px, 100%);
+  min-height: 92px;
+  margin-top: 1.1rem;
+  border: 1.5px dashed color-mix(in srgb, var(--paper) 45%, transparent);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+  padding: 0.7rem 1rem;
+  color: var(--paper);
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.drop.armed { border-color: var(--paper); }
+.drop.over { background: color-mix(in srgb, var(--paper) 14%, transparent); }
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(560px, 90vw);
+  padding: 1.6rem 1rem;
+  border-radius: 14px;
+  background: var(--desk);
+  border: 1.5px dashed var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--paper);
+  font-size: 0.95rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: fade-in 0.12s ease-out;
+}
+.dock.over { outline: 3px solid color-mix(in srgb, var(--paper) 55%, transparent); outline-offset: 3px; }
+.drop-hint { font-size: 0.85rem; text-align: center; }
+.dropped { width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; text-align: center; }
+.dropped span { max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dropped :deep(.thumb.mini) { width: auto; height: 40px; }
 .pane-name { font-size: 13.5px; font-weight: 600; word-break: break-word; margin-bottom: 8px; }
 .pane dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
 .pane dt { color: var(--ink-2); }
@@ -551,7 +702,7 @@ defineExpose({ setQuery, focus: () => input.value?.focus() })
 .menu li { padding: 5px 8px; border-radius: 6px; }
 .menu li.on { background: var(--selection); color: var(--on-accent); }
 .menu li.disabled { color: var(--ink-2); }
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; margin-top: 1.1rem; font-size: 0.85rem; color: var(--ink-2); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; margin-top: 1.1rem; font-size: 0.85rem; color: var(--paper); }
 .controls button {
   font: inherit;
   color: var(--ink);

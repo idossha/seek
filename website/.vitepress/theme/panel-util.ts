@@ -70,3 +70,23 @@ export function middle(s: string, max = 26): string {
   const half = Math.floor((max - 1) / 2)
   return `${s.slice(0, half)}…${s.slice(s.length - (max - 1 - half))}`
 }
+
+/** §8.14 in the demo: which stand-in thumbnail a file gets, from its extension (components/ThumbArt.vue). */
+export type Art = 'shot' | 'figure' | 'photo' | 'page' | 'code' | 'sheet'
+const CODE_EXT = new Set(['swift', 'py', 'ts', 'tsx', 'js', 'lua', 'rs', 'go', 'c', 'h', 'cpp', 'm', 'sh', 'zsh', 'html', 'css', 'json', 'yaml', 'yml', 'toml', 'ipynb', 'conf'])
+const PAGE_EXT = new Set(['pdf', 'docx', 'md', 'txt', 'log', 'key'])
+
+/** Which picture a file gets, or null for none (folders, apps, unknown types keep their icon). */
+export function artOf(item: Item): Art | null {
+  if (item.kind !== 'file') return null
+  const name = nameOf(item.path)
+  const dot = name.lastIndexOf('.')
+  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : ''
+  if (ext === 'png') return /^screen ?shot/i.test(name) ? 'shot' : 'figure'
+  if (ext === 'heic' || ext === 'jpg' || ext === 'jpeg') return 'photo'
+  if (PAGE_EXT.has(ext)) return 'page'
+  if (CODE_EXT.has(ext)) return 'code'
+  if (ext === 'xlsx' || ext === 'csv') return 'sheet'
+  return null
+}
+

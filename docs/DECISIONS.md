@@ -865,3 +865,17 @@ like this mark. The single source, the built icon and the README card stand.
   draft that `↓` restores is now always the empty field; `HistoryRecall` keeps its draft so the
   state machine is unchanged. Rejected: entering on `↑` at the first row with text and restoring the
   text on `↓` (the previous behaviour, which the owner found disruptive).
+
+## 2026-12-14 — the website wears the mark's colours; its demo shows thumbnails and drag-out (§8.23)
+
+- **Decision**: the site's tokens take the mark's scheme — Crimson links and selection, the
+  Crimson-to-Oxblood tile as the demo's desk, a Paper-warmed page — and the demo panel gains the
+  preview's thumbnail (after a 0.15 s rest, as §8.14) and drag-out of a row or the preview onto a
+  drop target, with a dock pinned to the window's foot during a drag. — the owner asked the site
+  to "utilize the color scheme of seek" and to show "thumbnails, drag and drop" in the live demo.
+  Thumbnails are drawn from the file's name and a seed of its path, since the sample's files are
+  invented and empty; the page says the app asks Quick Look. Contrast stays measured by the
+  browser tests [measured: body and secondary text ≥ 4.5:1 in light and dark]. Supersedes §8.23's
+  "the website keeps its measured text and link colours". Rejected: shipping real image files as
+  sample thumbnails (the sample is generated, and images would be the one hand-made fixture);
+  recolouring the app's panel (unchanged: it keeps the system palette, §8.21).
