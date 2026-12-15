@@ -854,3 +854,14 @@ like this mark. The single source, the built icon and the README card stand.
   Amended the same day: the owner found the coral caret too bright, so the caret is Crimson, the
   tile's own top colour [measured: 7.4:1 on Paper] — the accent is now a lighter red beside the
   Oxblood lens, not a second hue, and the scheme has four colours.
+
+## 2026-12-14 — ↑ recalls a search only from an empty field (§8.17)
+
+- **Decision**: `↑` enters history mode only when the field is empty (and the first row, or no
+  row, is selected); with text in the field it is a selection move and at the first row does
+  nothing. — the owner: "if something is already typed into search up arrow should not go back to
+  history, only if empty search box". A typed query is work in progress; replacing it with an old
+  search on one key press lost it behind the draft. Since the field is always empty on entry, the
+  draft that `↓` restores is now always the empty field; `HistoryRecall` keeps its draft so the
+  state machine is unchanged. Rejected: entering on `↑` at the first row with text and restoring the
+  text on `↓` (the previous behaviour, which the owner found disruptive).

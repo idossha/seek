@@ -421,8 +421,8 @@ Rules:
 3. **A row.** Icon, title with matched characters emphasised from `titleMatches`, the parent path
    abbreviated with `~`, and the kind. Icons load asynchronously and are cached; a row never waits
    for its icon.
-4. **Keys.** `↓`/`⌃N`/`⌃J` and `↑`/`⌃P`/`⌃K` move the selection (`↑` at the first row and `↓` in
-   history mode recall searches instead, §8.17; the `⌃` chords only ever move the selection); `↩`
+4. **Keys.** `↓`/`⌃N`/`⌃J` and `↑`/`⌃P`/`⌃K` move the selection (`↑` at the first row of an empty
+   field and `↓` in history mode recall searches instead, §8.17; the `⌃` chords only ever move the selection); `↩`
    opens; `⌘↩` reveals in Finder; `⌘C` copies the path; `Tab` scopes to a folder and `Shift-Tab` —
    or `Backspace` in an empty field — pops one level (§8.15); `⌘Y` turns the preview pane on or off
    (§8.14); `⌘K` opens and closes the action menu (§8.18), and while it is open the arrows, the `⌃`
@@ -542,9 +542,10 @@ Rules:
 17. **↑ and ↓ recall previous searches.** The history is the field's text at the moment a hit was
     opened, revealed or copied with non-empty text; most recent first, a repeat moves to the front, at
     most 200, in `history.json` (§3) — the only file that stores query text (§8.11). **Clear Search
-    History** in the status menu empties it. `↑` with the first row selected (or no rows) enters
-    history mode: the field's text is kept as the draft and the most recent entry is shown and
-    searched. In history mode `↑` goes older (stopping at the oldest) and `↓` newer, and `↓` past the
+    History** in the status menu empties it. `↑` with an empty field and the first row selected (or
+    no rows) enters history mode: the empty field is kept as the draft and the most recent entry is
+    shown and searched. With text in the field `↑` never enters it — it moves the selection up, and
+    at the first row does nothing. In history mode `↑` goes older (stopping at the oldest) and `↓` newer, and `↓` past the
     newest restores the draft and leaves. Any other action leaves history mode keeping the recalled
     text as ordinary text: typing or deleting edits it, `⌃J`/`⌃N`/`⌃K`/`⌃P` move the selection, `Tab`
     scopes, `↩`/`⌘↩`/`⌘C` act on the selected row. `⌃P`/`⌃K` at the first row do not enter it.
@@ -901,7 +902,7 @@ the paper whose name they are two fifths of (`K-2-cold`); one activation fixes i
 | `AdornmentTests` | §8.20: `testRowDateFormatter` (injected clock and locale); dates, running dot and tier marks from the layout file; marks never move the title; the live provider redraws the dot |
 | `PaletteTests.swift` | §8.21: roles; `testContrast`; `testNoViewHardCodesAColour` with its red self-test; pixels of the highlight, menu card, menu selection, running dot and typo mark in both appearances; a render state's `theme` ignored; the menu's layout; `testMonospacedFontLaysOutEverywhere` |
 | `testLaunchTemplates` / `testThemeIsAnUnknownKey` | §7.3: `terminal`, `editor` taken when valid; shell strings, empty arrays, templates without a placeholder or with one as the program → default plus a problem; `theme`, whatever its value, ignored with no problem |
-| `HistoryRecallTests` / `testUpAtTheFirstRowEntersAndWalksTheHistory` / `testOtherActionsLeaveHistoryKeepingTheText` | §8.17: every transition of the state machine and its wiring to ↑, ↓, the ⌃ chords, typing, Tab and ↩ |
+| `HistoryRecallTests` / `testUpAtTheFirstRowEntersAndWalksTheHistory` / `testUpWithTextInTheFieldNeverEntersHistory` / `testOtherActionsLeaveHistoryKeepingTheText` | §8.17: every transition of the state machine and its wiring to ↑ (an empty field only), ↓, the ⌃ chords, typing, Tab and ↩ |
 | `testHistoryTolerance` / `testActivationWithTextIsRememberedAndPersisted` | §8.17, §3: order, cap, de-duplication, mode 0600, restart; malformed and unreadable files → empty plus a problem, left as they were |
 
 ---

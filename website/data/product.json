@@ -10,7 +10,7 @@
     {
       "keys": "↑",
       "action": "moveUp",
-      "does": "Previous row. On the first row: recall your previous searches.",
+      "does": "Previous row. In an empty search box: recall your previous searches.",
       "group": "Move"
     },
     {

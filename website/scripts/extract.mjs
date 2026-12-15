@@ -42,7 +42,7 @@ const MODS = { isEmpty: '', command: '⌘', control: '⌃', shift: '⇧', option
 /** What each action does, in the manual's words (docs/ARCHITECTURE.md §8.4, §8.14–8.18, §8.22). */
 const ACTIONS = {
   moveDown: { does: 'Next row. In search history: a newer search, then back to what you typed.', group: 'Move' },
-  moveUp: { does: 'Previous row. On the first row: recall your previous searches.', group: 'Move' },
+  moveUp: { does: 'Previous row. In an empty search box: recall your previous searches.', group: 'Move' },
   selectDown: { does: 'Next row (never enters search history).', group: 'Move' },
   selectUp: { does: 'Previous row (never enters search history).', group: 'Move' },
   open: { does: 'Open the selected item.', group: 'Act' },

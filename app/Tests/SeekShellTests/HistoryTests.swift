@@ -114,9 +114,8 @@ final class HistoryTests: XCTestCase {
     }
 
     func testUpAtTheFirstRowEntersAndWalksTheHistory() async throws {
-        let pc = try await panel(history: ["re", "e"], text: "ter")
+        let pc = try await panel(history: ["re", "e"], text: "")
         let c = pc.controller
-        XCTAssertEqual(c.selectedIndex, 0)
         await press(pc, .moveUp)
         XCTAssertTrue(c.inHistory)
         XCTAssertEqual(c.query, "re")
@@ -132,8 +131,21 @@ final class HistoryTests: XCTestCase {
         XCTAssertTrue(c.inHistory)
         await press(pc, .moveDown)
         XCTAssertFalse(c.inHistory, "past the newest the draft returns and history mode ends")
-        XCTAssertEqual(c.query, "ter")
-        XCTAssertEqual(pc.field.stringValue, "ter")
+        XCTAssertEqual(c.query, "")
+        XCTAssertEqual(pc.field.stringValue, "")
+    }
+
+    /// §8.17: with text in the field ↑ is a selection move only — at the first row and with no rows.
+    func testUpWithTextInTheFieldNeverEntersHistory() async throws {
+        for text in ["ter", "zzzzqqqq"] {
+            let pc = try await panel(history: ["re"], text: text)
+            let before = pc.controller.selectedIndex
+            await press(pc, .moveUp)
+            XCTAssertFalse(pc.controller.inHistory, text)
+            XCTAssertEqual(pc.controller.query, text)
+            XCTAssertEqual(pc.field.stringValue, text)
+            XCTAssertEqual(pc.controller.selectedIndex, before, text)
+        }
     }
 
     func testDownOutsideHistoryMovesTheSelection() async throws {
@@ -156,19 +168,13 @@ final class HistoryTests: XCTestCase {
         }
     }
 
-    func testNoRowsEntersHistory() async throws {
-        let pc = try await panel(history: ["re"], text: "zzzzqqqq")
-        XCTAssertNil(pc.controller.selectedIndex)
-        await press(pc, .moveUp)
-        XCTAssertEqual(pc.controller.query, "re")
-    }
-
     func testEmptyHistoryLeavesUpAtTheFirstRowInert() async throws {
-        let pc = try await panel(history: [], text: "e")
+        let pc = try await panel(history: [], text: "")
+        let before = pc.controller.selectedIndex
         await press(pc, .moveUp)
         XCTAssertFalse(pc.controller.inHistory)
-        XCTAssertEqual(pc.controller.query, "e")
-        XCTAssertEqual(pc.controller.selectedIndex, 0)
+        XCTAssertEqual(pc.controller.query, "")
+        XCTAssertEqual(pc.controller.selectedIndex, before)
     }
 
     /// Any other action leaves history mode keeping the recalled text as ordinary text.
@@ -216,8 +222,9 @@ final class HistoryTests: XCTestCase {
     }
 
     func testHidingLeavesHistoryMode() async throws {
-        let pc = try await panel(history: ["re"], text: "x")
+        let pc = try await panel(history: ["re"], text: "")
         await press(pc, .moveUp)
+        XCTAssertTrue(pc.controller.inHistory)
         pc.hide()
         XCTAssertFalse(pc.controller.inHistory)
         XCTAssertEqual(pc.controller.query, "")
@@ -290,6 +297,7 @@ final class HistoryTests: XCTestCase {
         let performed = await ctl("menu", "Clear Search History")
         XCTAssertFalse(performed.hasPrefix("error:"), performed)
         XCTAssertEqual(try JSONDecoder().decode(SearchHistory.self, from: Data(contentsOf: settings.historyFile)).searches, [])
+        _ = await ctl("query", "")
         let up = await ctl("key", "up")
         XCTAssertTrue(up.contains("\"historyMode\":false"), up)
         shell.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))

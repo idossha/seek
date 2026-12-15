@@ -30,6 +30,6 @@ title: Search
 
 ## Past searches {#history}
 
-**Press <kbd>↑</kbd> on the first row to bring back your last search;** keep pressing for older ones, <kbd>↓</kbd> for newer ones.
+**Press <kbd>↑</kbd> in an empty search box to bring back your last search;** keep pressing for older ones, <kbd>↓</kbd> for newer ones.
 
 A search is remembered when you open something with it. The last 200 are kept in one file, and the menu's **Clear Search History** empties it: see [Privacy](/docs/privacy).

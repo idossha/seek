@@ -3,8 +3,8 @@
  * A working replica of Seek's panel (docs/ARCHITECTURE.md §8) over the sample index, driven by the
  * same keys (data/product.json, read from KeyMap): ↑/↓ and ⌃N/⌃P/⌃J/⌃K move the sliding highlight
  * (§8.13), Tab scopes into a folder and ⇧Tab or ⌫ in an empty box leaves it (§8.15), ⌘K opens the
- * action menu (§8.18), ⌘Y the preview pane (§8.14), ⌘⌫ Move to Trash's confirmation (§8.22), ↑ on
- * the first row recalls past searches (§8.17), and an empty box lists what you opened (§8.16).
+ * action menu (§8.18), ⌘Y the preview pane (§8.14), ⌘⌫ Move to Trash's confirmation (§8.22), ↑ in
+ * an empty box recalls past searches (§8.17), and an empty box lists what you opened (§8.16).
  * Opening records the activation, so the matcher learns as the engine does (§5.6). Nothing is
  * opened, copied or moved: the footer says what the app would have done.
  */
@@ -156,7 +156,7 @@ function scopeOut() {
   run()
 }
 
-// §8.17: ↑ at the first row enters history; ↑ older, ↓ newer, ↓ past the newest restores the draft.
+// §8.17: ↑ in an empty box at the first row enters history; ↑ older, ↓ newer, ↓ past the newest restores the draft.
 function historyUp(): boolean {
   if (recall.value) {
     recall.value.cursor = Math.min(history.value.length - 1, recall.value.cursor + 1)
@@ -292,7 +292,7 @@ function onKey(e: KeyboardEvent) {
     if (recall.value) historyDown()
     else move(1)
   } else if (plain && k === 'ArrowUp') {
-    if (recall.value || selected.value === 0 || hits.value.length === 0) {
+    if (recall.value || (query.value === '' && (selected.value === 0 || hits.value.length === 0))) {
       if (!historyUp()) move(-1)
     } else move(-1)
   } else if (ctrl && (k === 'n' || k === 'j')) {
@@ -443,7 +443,7 @@ defineExpose({ setQuery, focus: () => input.value?.focus() })
     <div class="controls">
       <button type="button" :aria-pressed="!!menu" @click="toggleMenu"><kbd>⌘K</kbd> Actions</button>
       <button type="button" :aria-pressed="showPane" :disabled="!fits" @click="togglePreview"><kbd>⌘Y</kbd> Preview</button>
-      <span class="hint"><kbd>Tab</kbd> into a folder, <kbd>⇧Tab</kbd> back · <kbd>↑</kbd> on the first row recalls a search</span>
+      <span class="hint"><kbd>Tab</kbd> into a folder, <kbd>⇧Tab</kbd> back · <kbd>↑</kbd> in an empty box recalls a search</span>
     </div>
   </div>
 </template>

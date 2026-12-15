@@ -122,14 +122,15 @@ public final class SearchController {
 
     // MARK: ↑ / ↓ and history (§8.17)
 
-    /// ↑: older in history mode; at the first row (or with no rows) enters it; otherwise moves up.
+    /// ↑: older in history mode; with an empty field at the first row (or no rows) enters it;
+    /// otherwise moves up — with text in the field ↑ is only ever a selection move (§8.17).
     public func up() {
         if var r = recall {
             let text = r.older()
             recall = r
             return run(text)
         }
-        guard (selectedIndex ?? 0) == 0 else { return move(by: -1) }
+        guard query.isEmpty, (selectedIndex ?? 0) == 0 else { return move(by: -1) }
         guard let r = HistoryRecall(entries: history.searches, draft: query) else { return }
         recall = r
         run(r.text)
