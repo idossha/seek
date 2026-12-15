@@ -14,5 +14,5 @@
   <rect x="172" y="392" width="680" height="240" rx="120" fill="#FFF7F2"/>
   <circle cx="300" cy="504" r="48" fill="none" stroke="#5C0A12" stroke-width="26"/>
   <path d="M336 540 370 574" fill="none" stroke="#5C0A12" stroke-width="26" stroke-linecap="round"/>
-  <rect x="430" y="448" width="26" height="128" rx="13" fill="#F0453A"/>
+  <rect x="430" y="448" width="26" height="128" rx="13" fill="#A31621"/>
 </svg>

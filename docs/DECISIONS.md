@@ -851,3 +851,6 @@ like this mark. The single source, the built icon and the README card stand.
   [measured: 3.5:1 on Paper, WCAG relative luminance]. Supersedes the previous entry's mark and
   colours only. Rejected: a gold caret on a deeper tile and a coral lens with the coral caret, both
   shown beside it (the first is 2.6:1 on its cream field, the second spends the accent twice).
+  Amended the same day: the owner found the coral caret too bright, so the caret is Crimson, the
+  tile's own top colour [measured: 7.4:1 on Paper] — the accent is now a lighter red beside the
+  Oxblood lens, not a second hue, and the scheme has four colours.

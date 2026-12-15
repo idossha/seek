@@ -59,7 +59,7 @@ let probes: [(String, Int, Int, [Int])] = [
     ("tile, a quarter down, between the two stops", 512, 306, [0x91, 0x13, 0x1D, 255]),
     ("field is paper", 660, 512, [0xFF, 0xF7, 0xF2, 255]),
     ("lens is oxblood", 348, 504, [0x5C, 0x0A, 0x12, 255]),
-    ("caret is coral", 443, 512, [0xF0, 0x45, 0x3A, 255]),
+    ("caret is crimson", 443, 512, [0xA3, 0x16, 0x21, 255]),
 ]
 var failed = false
 for (what, x, y, want) in probes {

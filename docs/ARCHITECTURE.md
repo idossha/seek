@@ -647,19 +647,17 @@ Rules:
     lens and a text caret — on a dark red tile. Its one source is `app/Resources/icon.svg`, on the
     macOS icon grid (1024 canvas, 824 tile, radius 185). The field is a 680 × 240 pill; the lens is
     a circle and a line and the caret a bar, so nothing in it is a font glyph: no typeface's licence
-    applies and no font needs to be installed to render it. The scheme has five colours and each
-    has one job:
+    applies and no font needs to be installed to render it. The scheme has four colours:
 
     | Name | Value | Job |
     |---|---|---|
-    | Crimson | `#A31621` | the tile, top of its vertical gradient |
+    | Crimson | `#A31621` | the tile, top of its vertical gradient; the caret |
     | Oxblood | `#5C0A12` | the tile, bottom; the lens |
     | Paper | `#FFF7F2` | the field |
-    | Coral | `#F0453A` | the caret, and nothing else |
     | Shade | `#2A0408` at 35 % | the field's shadow, 12 below it |
 
-    Contrast: Paper on the tile is 7.4:1 at the top and 13.2:1 at the bottom; Coral on Paper is
-    3.5:1, enough for a graphic and not for text, so Coral is never a text or link colour. Derived,
+    Contrast: Paper on the tile is 7.4:1 at the top and 13.2:1 at the bottom, and the caret on
+    Paper is 7.4:1; the lens, the darker of the two, stays the heavier element. Derived,
     never edited by hand: `scripts/bundle.sh` builds `Contents/Resources/Seek.icns` through
     `scripts/icon.sh --icns` (`scripts/icon.swift` renders each size with AppKit, offscreen, and
     exits 1 unless a corner is transparent and the tile, the field, the lens and the caret hold
