@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/Resources/icon.svg" width="128" alt="Seek">
+  <img src="app/Resources/icon.svg" width="138" alt="Seek"><picture><source media="(prefers-color-scheme: dark)" srcset="website/public/shots/results.dark.png"><img src="website/public/shots/results.png" width="560" alt="Seek's panel after typing reef: matched letters are bold in each result."></picture>
 </p>
 
 <h1 align="center">Seek</h1>
@@ -7,13 +7,6 @@
 <p align="center">
   A keyboard launcher for macOS that finds apps, files and folders as you type, and nothing else.<br>
   <a href="https://idossha.github.io/seek/"><b>Try the demo and read the manual</b></a>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="website/public/shots/results.dark.png">
-    <img src="website/public/shots/results.png" width="640" alt="Seek's panel after typing reef: matched letters are bold in each result.">
-  </picture>
 </p>
 
 ## Install
