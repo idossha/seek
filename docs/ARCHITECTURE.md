@@ -643,29 +643,31 @@ Rules:
     recorded and nothing is touched. Excluded: one-keystroke trash, permanent delete, and trashing
     apps (an app's removal has its own uninstall story). Pinned by `TrashTests` and
     `scripts/e2e-engine.sh`; the one real `recycle` is on the owner's smoke checklist (docs/TESTING.md).
-23. **One identity: a typed letter and the caret after it** (2026-12-14). Seek's mark is an `S`
-    followed by a text caret on a blue tile — what the box looks like one keystroke in. Its one
-    source is `app/Resources/icon.svg`, on the macOS icon grid (1024 canvas, 824 tile, radius 185).
-    The letter is two arcs of radius 110 with an 84-wide round-capped stroke and the caret a 56-wide
-    bar taller than the letter; neither is a font glyph, so no typeface's licence applies and no
-    font needs to be installed to render it. The scheme has four colours and each has one job:
+23. **One identity: the search field** (2026-12-14). Seek's mark is its own box — a pill holding a
+    lens and a text caret — on a dark red tile. Its one source is `app/Resources/icon.svg`, on the
+    macOS icon grid (1024 canvas, 824 tile, radius 185). The field is a 680 × 240 pill; the lens is
+    a circle and a line and the caret a bar, so nothing in it is a font glyph: no typeface's licence
+    applies and no font needs to be installed to render it. The scheme has five colours and each
+    has one job:
 
     | Name | Value | Job |
     |---|---|---|
-    | Azure | `#2B57A7` | the tile, top of its vertical gradient |
-    | Deep | `#16306A` | the tile, bottom |
-    | Paper | `#F5F7FA` | the letter |
-    | Signal | `#FFB224` | the caret, and nothing else |
+    | Crimson | `#A31621` | the tile, top of its vertical gradient |
+    | Oxblood | `#5C0A12` | the tile, bottom; the lens |
+    | Paper | `#FFF7F2` | the field |
+    | Coral | `#F0453A` | the caret, and nothing else |
+    | Shade | `#2A0408` at 35 % | the field's shadow, 12 below it |
 
-    Signal is always on the tile (7.0:1 against Deep, 3.9:1 against Azure) and is never a text or link colour: on white
-    it is under 2:1. Derived, never edited by hand: `scripts/bundle.sh` builds
-    `Contents/Resources/Seek.icns` through `scripts/icon.sh --icns` (`scripts/icon.swift` renders
-    each size with AppKit, offscreen, and exits 1 unless a corner is transparent and the tile, the
-    letter and the caret hold these colours); `scripts/icon.sh` writes `website/public/mark.svg`,
-    the same drawing cropped to the tile, and `--check` fails the guards job when it is stale.
-    `README.md` shows the source itself. The scheme stops at the mark: the panel keeps the system
-    palette (§8.21), the menu-bar item keeps the system's magnifying-glass symbol, which follows
-    the menu bar's own appearance, and the website keeps its measured text and link colours.
+    Contrast: Paper on the tile is 7.4:1 at the top and 13.2:1 at the bottom; Coral on Paper is
+    3.5:1, enough for a graphic and not for text, so Coral is never a text or link colour. Derived,
+    never edited by hand: `scripts/bundle.sh` builds `Contents/Resources/Seek.icns` through
+    `scripts/icon.sh --icns` (`scripts/icon.swift` renders each size with AppKit, offscreen, and
+    exits 1 unless a corner is transparent and the tile, the field, the lens and the caret hold
+    these colours); `scripts/icon.sh` writes `website/public/mark.svg`, the same drawing cropped to
+    the tile, and `--check` fails the guards job when it is stale. `README.md` shows the source
+    itself. The scheme stops at the mark: the panel keeps the system palette (§8.21), the menu-bar
+    item keeps the system's magnifying-glass symbol, which follows the menu bar's own appearance,
+    and the website keeps its measured text and link colours.
 
 ---
 

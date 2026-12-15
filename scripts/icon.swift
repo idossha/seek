@@ -3,8 +3,8 @@
 //
 // AppKit reads the SVG itself, so the bundle needs no third-party rasteriser (§14). Each size is
 // drawn into its own sRGB bitmap at that pixel size (no resampling of a larger render), offscreen:
-// no window is created. After drawing it reads four pixels back from the largest render — a
-// transparent corner, the tile, the letter and the caret — and exits 1 when one is not the colour
+// no window is created. After drawing it reads five pixels back from the largest render — a
+// transparent corner, the tile, the field, the lens and the caret — and exits 1 when one is not the colour
 // the scheme names, so a renderer that drops the gradient, the stroke or the alpha cannot ship a
 // wrong icon silently.
 import AppKit
@@ -56,9 +56,10 @@ func pixel(_ x: Int, _ y: Int) -> [Int] {
 }
 let probes: [(String, Int, Int, [Int])] = [
     ("corner is transparent", 20, 20, [0, 0, 0, 0]),
-    ("tile, mid-height, between the two stops", 180, 512, [0x20, 0x43, 0x88, 255]),
-    ("letter is paper", 448, 512, [0xF5, 0xF7, 0xFA, 255]),
-    ("caret is amber", 700, 512, [0xFF, 0xB2, 0x24, 255]),
+    ("tile, a quarter down, between the two stops", 512, 306, [0x91, 0x13, 0x1D, 255]),
+    ("field is paper", 660, 512, [0xFF, 0xF7, 0xF2, 255]),
+    ("lens is oxblood", 348, 504, [0x5C, 0x0A, 0x12, 255]),
+    ("caret is coral", 443, 512, [0xF0, 0x45, 0x3A, 255]),
 ]
 var failed = false
 for (what, x, y, want) in probes {

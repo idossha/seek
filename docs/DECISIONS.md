@@ -821,6 +821,9 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
 
 ## 2026-12-14 — an identity: the letter S and a caret, in four colours (§8.23)
 
+**Superseded 2026-12-14** by "the mark is the search field, on dark red" below: the owner did not
+like this mark. The single source, the built icon and the README card stand.
+
 - **Decision**: Seek's mark is a geometric `S` and an amber text caret on a blue tile, with one
   source (`app/Resources/icon.svg`) for the app icon, the README and the website's mark; the app
   bundle gets `Seek.icns`, built by `scripts/bundle.sh`, and the README opens with the mark. — the
@@ -838,3 +841,13 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   second copy that drifts from the SVG); a third-party SVG rasteriser (§14: AppKit reads SVG itself).
   The README becomes a landing card of under 50 lines, since the published manual now holds the
   key, config and troubleshooting detail it used to repeat.
+
+## 2026-12-14 — the mark is the search field, on dark red (§8.23)
+
+- **Decision**: the mark is a pill holding a lens and a caret — Seek's own box — on a tile from
+  Crimson `#A31621` to Oxblood `#5C0A12`, the lens Oxblood and the caret Coral `#F0453A`. — the
+  owner rejected the letter-and-caret mark, was shown eight directions rendered side by side, and
+  chose the field, asking for "darker red with small accents"; the coral caret is the one accent
+  [measured: 3.5:1 on Paper, WCAG relative luminance]. Supersedes the previous entry's mark and
+  colours only. Rejected: a gold caret on a deeper tile and a coral lens with the coral caret, both
+  shown beside it (the first is 2.6:1 on its cream field, the second spends the accent twice).
