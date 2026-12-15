@@ -45,15 +45,9 @@ codesign --verify --strict "$DEST"
 cat <<EOF
 
 Seek $VERSION is installed at $DEST (not started).
-seek-cli is inside it: $DEST/Contents/MacOS/seek-cli
-  (optional) ln -s "$DEST/Contents/MacOS/seek-cli" ~/.local/bin/seek-cli
 
-Next steps (see README.md):
-  1. If an older Seek is running, choose Quit Seek from its menu-bar item first.
-  2. Optional, while Seek is not running: seed launch history from Vicinae
-       "$DEST/Contents/MacOS/seek-cli" import vicinae --dry-run   # then again without --dry-run
-  3. Start it:  open "$DEST"
-     The default hotkey is option+space; your current launcher on cmd+space is untouched.
-  4. Grant Full Disk Access: menu-bar item > "Grant Full Disk Access…", switch Seek on in the list.
-  5. Log: ~/Library/Application Support/Seek/seek.log · health: seek-cli doctor
+  Start it:          open "$DEST"      (quit an older Seek from its menu first)
+  Summon it:         option+space; other shortcuts are untouched
+  Full Disk Access:  menu-bar item > "Grant Full Disk Access…"
+  More:              README.md
 EOF

@@ -804,3 +804,17 @@ rank 2; `SH-3`…`SH-6`, `SP-2`, `TY-1` already held.
   eight pages. Rejected: keeping the 25 pages and only shortening the landing page (a sidebar of 25
   links is the larger half of the clutter); one single manual page (no link target per job, and the
   speed table and config table push the install steps off the first screen).
+
+## 2026-12-14 — the repository is public and the website is published
+
+- **Decision**: the repository is public, and `.github/workflows/pages.yml` deploys `website/` to
+  GitHub Pages on a push to `main` that changes it (and by hand); `README.md` and the repository's
+  homepage link the site. — the owner asked for both. The public repository is a new one holding
+  only the scrubbed history: the first, private repository still served the pre-scrub commits by
+  SHA after the history reset, and a public repository's activity log names a force-push's old
+  SHA, so flipping its visibility would have published the names the scrub removed. It was renamed
+  and stays private. This supersedes "not enabled while the repository is private" in the website
+  entry above. Rejected: changing the old repository's visibility (above); deleting it (not asked
+  for, and not reversible); a manual-only deploy (the published site would trail the manual it is
+  built from); gating the deploy on the macOS CI jobs (hosted macOS runners queue for a quarter of
+  an hour or are cancelled, and the site's own build already fails on stale data or a dead link).

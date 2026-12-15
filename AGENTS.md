@@ -96,6 +96,7 @@ write them. A demo-matcher change must keep `tests/unit/agreement.test.ts` green
 
 Conventional commits; the title states the defect or the new truth, not the activity; cite the
 contract section (`feat(core): typo tier ranks below strict hits (§5.3)`); no AI co-author trailers.
-Work on `main` in this checkout; commit locally at each roadmap item. `origin` is the private GitHub
-repository (SSH); push only when the owner asks — a push publishes work they have not looked at.
+Work on `main` in this checkout; commit locally at each roadmap item. `origin` is the public GitHub
+repository (SSH); push only when the owner asks — a push publishes work they have not looked at,
+and a push that changes `website/` deploys the site.
 Before a commit: both packages build and their tests pass.

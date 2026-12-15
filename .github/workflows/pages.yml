@@ -1,14 +1,17 @@
-# Publishes website/ to GitHub Pages — by hand only, and not enabled.
+# Publishes website/ to GitHub Pages (Settings ▸ Pages ▸ Source: "GitHub Actions").
 #
-# The repository is private, so Pages is not switched on and nothing here runs on a push: the only
-# trigger is "Run workflow" (workflow_dispatch). The site is built and tested on every push and pull
-# request by ci.yml's `website` job whether or not it is ever published. To publish: make the
-# repository public (or use a plan whose Pages serves private repositories), set Settings ▸ Pages ▸
-# Source to "GitHub Actions", then run this workflow. The base path comes from configure-pages
-# (`/<repo>/` for a project site), so no config changes.
+# Runs when a push to main changes the site, and by hand ("Run workflow"). The build is the same
+# `npm run build` that ci.yml's `website` job tests on every push and pull request: it fails on a
+# stale data/product.json or a dead internal link, so a broken site is not deployed. The base path
+# comes from configure-pages (`/<repo>/` for a project site), so no config changes.
 name: pages
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
